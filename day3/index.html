@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>まちづくり v0.3</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#cfe8c6;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;color:#2b3036;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#fffdf6;border-bottom:2px solid #e3dccb}
+header h1{margin:0;font-size:17px;font-weight:800;flex:1}
+header h1 small{font-size:11px;color:#9a917e;font-weight:700;margin-left:4px}
+.st{font-size:12px;font-weight:800;text-align:right;line-height:1.35}
+.st b{font-size:15px}
+#cv{flex:1;min-height:0;height:0;width:100%;display:block;touch-action:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:#fffdf6;border-top:2px solid #e3dccb}
+nav button{border:2px solid #e3dccb;background:#fff;border-radius:12px;padding:6px 2px;font:inherit;font-size:12px;font-weight:800;color:#2b3036;line-height:1.2}
+nav button i{display:block;width:22px;height:14px;margin:0 auto 3px;border-radius:4px}
+nav button.on{border-color:#ff7a59;background:#fff1ec}
+nav button small{display:block;font-size:10px;color:#9a917e}
+#dem{display:flex;gap:3px;align-items:flex-end;height:30px;margin-right:4px}#dem div{width:9px;border-radius:3px 3px 0 0;background:#ddd;position:relative}#dem span{position:absolute;bottom:-13px;left:0;width:9px;text-align:center;font-size:8px;font-weight:800;color:#9a917e}
+#mis{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#fffdf6;border:2px solid #e3dccb;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.08)}#mis b{color:#ff7a59}#mis.done{background:#ffd23f;border-color:#f2b632}
+#sheet{position:fixed;left:8px;right:8px;bottom:150px;background:#fffdf6;border:2px solid #e3dccb;border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:13px}#sheet[hidden]{display:none}#sheet h3{margin:0 0 8px;font-size:16px}
+.row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee6d6;font-weight:700}.row .m{color:#e0453a}.row .p{color:#2f9e6e}
+.sl{height:10px;border-radius:5px;background:#eee6d6;margin:8px 0 4px;position:relative}.sl i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#ff7a59}.sl b{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #ff7a59;margin-left:-10px}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #eee6d6;font-weight:700}.tg em{font-style:normal;font-size:11px;color:#9a917e;display:block}.sw{width:42px;height:24px;border-radius:12px;background:#d8d2c4;position:relative;flex:none}.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:#2f9e6e}.sw.on::after{left:21px}
+#msg{position:fixed;left:50%;top:104px;transform:translateX(-50%);background:rgba(43,48,54,.88);color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#msg.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>まちづくり<small>v0.3</small></h1><div id="dem"><div id="dR" style="background:#5fbf5a"><span>R</span></div><div id="dC" style="background:#5b8fd0"><span>C</span></div><div id="dI" style="background:#e3b04b"><span>I</span></div></div><div class="st"><b id="mo">¥5,000</b><br><span id="po">人口 0</span>・<span id="da">1年目 1月</span></div></header>
+  <canvas id="cv"></canvas>
+  <nav id="nav"></nav>
+</div>
+<div id="msg"></div><div id="mis"></div><div id="sheet" hidden></div>
+<script>
+const N=16,HW=32,HH=16,ZH=9;
+const TOOLS=[['road','道路',10,'#7a7f88'],['res','住宅',20,'#8fd18b'],['com','商業',30,'#8bb8e8'],['ind','工業',30,'#e8d38b'],['power','発電所',500,'#e07a5f'],['bull','撤去',5,'#c9c2b3'],['look','見る',0,'#ffffff'],['pump','水道',300,'#5aa7d8'],['dump','ごみ処理',400,'#8d8478'],['budget','予算',0,'#2f9e6e'],['policy','政策',0,'#b05cd6'],['dis','災害',0,'#ff4d3d']];
+const CAP={res:[0,8,20,45,90],com:[0,6,15,35,70],ind:[0,10,22,40,60]};
+let tax=9,pol={green:0,drill:0,recycle:0},misI=0,misDone=0,DM={res:0,com:0,ind:0},sheetK=null,G=[],money=5000,month=0,tool='road',acc=0,facc=0,last=0,cam={x:0,y:0,z:1},TK=1,shake=0,P=new Float32Array(N*N),dust=[];
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+const isRiver=(x,y)=>x===13||(x===14&&y>=6&&y<=10)||(x===12&&y<=2);
+const hillH=(x,y)=>{if(isRiver(x,y))return 0;const d=Math.hypot(x-1.5,y-1.5);return Math.max(0,Math.round(3.2-d*.75))};
+function newMap(){G=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const w=isRiver(x,y);G.push({t:w?'water':rnd()<.12?'tree':'grass',lv:0,g:0,h:hillH(x,y)})}}
+newMap();
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);if(!cam.init){cam.z=Math.min(r.width/(N*2*HW)*1.05,1.6);cam.init=1}}
+addEventListener('resize',fit);new ResizeObserver(()=>fit()).observe(cv);
+const at=(x,y)=>x>=0&&y>=0&&x<N&&y<N?G[y*N+x]:null;
+const isRoad=(x,y)=>{const c=at(x,y);return c&&c.t==='road'};
+const isBld=c=>['res','com','ind','power','pump','dump'].includes(c.t);
+function iso(x,y,h=0){const r=cv.getBoundingClientRect();const sx=shake>0?(Math.sin(performance.now()*.09)*6*shake):0,sy=shake>0?(Math.cos(performance.now()*.11)*4*shake):0;return[r.width/2+cam.x+sx+(x-y)*HW*cam.z,r.height*.45+cam.y+sy+(x+y-N)*HH*cam.z-h*ZH*TK*cam.z]}
+function poly(p,c,s){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(const q of p.slice(1))ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fillStyle=c;ctx.fill();if(s){ctx.strokeStyle=s;ctx.lineWidth=1;ctx.stroke()}}
+function shade(c,k){const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;return`rgb(${Math.min(255,Math.round(r*k))},${Math.min(255,Math.round(g*k))},${Math.min(255,Math.round(b*k))})`}
+function box(cx,cy,w,d,h,col,z=0,ox=0,oy=0){const Z=cam.z,a=HW*Z,b=HH*Z,p=(u,v,zz)=>[cx+(u-v)*a,cy+(u+v)*b-zz*Z];const u0=ox-w/2,u1=ox+w/2,v0=oy-d/2,v1=oy+d/2;
+  poly([p(u1,v0,z),p(u1,v1,z),p(u1,v1,z+h),p(u1,v0,z+h)],shade(col,.78));poly([p(u0,v1,z),p(u1,v1,z),p(u1,v1,z+h),p(u0,v1,z+h)],shade(col,.9));poly([p(u0,v0,z+h),p(u1,v0,z+h),p(u1,v1,z+h),p(u0,v1,z+h)],shade(col,1.06));return p}
+function wins(p,u0,u1,v1,z0,z1,rows,cols){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const u=u0+(u1-u0)*(c+.3)/cols,uw=(u1-u0)*.4/cols,zz=z0+(z1-z0)*(r+.3)/rows,zh=(z1-z0)*.4/rows;poly([p(u,v1,zz),p(u+uw,v1,zz),p(u+uw,v1,zz+zh),p(u,v1,zz+zh)],'#cfe3f2')}}
+function roofP(cx,cy,w,h,rh,col){const Z=cam.z,a=HW*Z*w/2*1.15,b=HH*Z*w/2*1.15,y=cy-h*Z,top=[cx,y-rh*Z];poly([[cx+a,y],[cx,y+b],top],shade(col,.8));poly([[cx-a,y],[cx,y+b],top],shade(col,.95))}
+function smoke(x,y,t,col='230,230,230',big=1){for(let k=0;k<3;k++){const p=(t/1600+k/3)%1;ctx.fillStyle=`rgba(${col},${.6*(1-p)})`;ctx.beginPath();ctx.arc(x+p*10*cam.z,y-p*26*cam.z*big,(3+p*6)*cam.z*big,0,7);ctx.fill()}}
+function tree(cx,cy){const Z=cam.z;ctx.fillStyle='#7a5236';ctx.fillRect(cx-1.5*Z,cy-10*Z,3*Z,10*Z);ctx.fillStyle='#4f9a4a';ctx.beginPath();ctx.arc(cx,cy-15*Z,8*Z,0,7);ctx.fill();ctx.fillStyle='#63b25c';ctx.beginPath();ctx.arc(cx-2*Z,cy-17*Z,5*Z,0,7);ctx.fill()}
+function flames(cx,cy,t,h){const Z=cam.z;for(let k=0;k<5;k++){const ph=t/180+k*1.7,fx=cx+(k-2)*6*Z,fh=(14+8*Math.sin(ph))*Z;poly([[fx-5*Z,cy-h*Z],[fx+5*Z,cy-h*Z],[fx+Math.sin(ph)*2*Z,cy-h*Z-fh]],k%2?'#ffb703':'#ff5a1f')}smoke(cx,cy-h*Z-18*Z,t,'60,60,60',1.6)}
+function powered(x,y){for(let i=0;i<N*N;i++)if(G[i].t==='power'&&Math.abs(i%N-x)+Math.abs((i/N|0)-y)<=8)return true;return false}
+function watered(x,y){for(let i=0;i<N*N;i++)if(G[i].t==='pump'&&Math.abs(i%N-x)+Math.abs((i/N|0)-y)<=7)return true;return false}
+const dumpCap=()=>G.filter(c=>c.t==='dump').length*350*(pol.recycle?1.5:1);
+const roadNear=(x,y)=>isRoad(x+1,y)||isRoad(x-1,y)||isRoad(x,y+1)||isRoad(x,y-1);
+function calcP(){P.fill(0);for(let i=0;i<N*N;i++){const c=G[i];if(c.t==='ind'&&c.lv){const x=i%N,y=i/N|0;for(let Y=y-3;Y<=y+3;Y++)for(let X=x-3;X<=x+3;X++){const d=Math.abs(X-x)+Math.abs(Y-y);if(d<=3&&X>=0&&Y>=0&&X<N&&Y<N)P[Y*N+X]+=c.lv*(1-d/4)*(pol.green?.6:1)}}}}
+function sideFaces(cx,cy,h,col){if(h<=0)return;const Z=cam.z,a=HW*Z,b=HH*Z,dz=h*ZH*TK*Z;poly([[cx+a,cy],[cx,cy+b],[cx,cy+b+dz],[cx+a,cy+dz]],shade(col,.62));poly([[cx-a,cy],[cx,cy+b],[cx,cy+b+dz],[cx-a,cy+dz]],shade(col,.75))}
+function drawTile(x,y,c,t){const h=c.h||0,[cx,cy]=iso(x,y,h),Z=cam.z,a=HW*Z,b=HH*Z,dia=[[cx,cy-b],[cx+a,cy],[cx,cy+b],[cx-a,cy]];
+  sideFaces(cx,cy,h,'#a77b52');
+  const g=((x+y)%2)?'#9ccf7f':'#a6d688';
+  if(c.t==='water'||(c.t==='road'&&c.br)){const w=(Math.sin(t/500+x+y)+1)/2;poly(dia,shade('#5aa7d8',.95+.1*w));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.2*Z;ctx.beginPath();ctx.moveTo(cx-a*.4,cy+b*.1*w);ctx.lineTo(cx+a*.1,cy-b*.2+b*.1*w);ctx.stroke();if(c.t==='water')return}
+  if(c.t==='road'){if(c.br){box(cx,cy,.7,1,3,'#9a8060',0)}else poly(dia,'#7a7f88');ctx.strokeStyle='#f2f2f2';ctx.lineWidth=1.6*Z;ctx.setLineDash([4*Z,4*Z]);const zz=c.br?-3*Z:0;for(const[dx,dy,ex,ey]of [[1,0,a/2,b/2],[-1,0,-a/2,-b/2],[0,1,-a/2,b/2],[0,-1,a/2,-b/2]])if(isRoad(x+dx,y+dy)){ctx.beginPath();ctx.moveTo(cx,cy+zz);ctx.lineTo(cx+ex,cy+ey+zz);ctx.stroke()}ctx.setLineDash([]);return}
+  poly(dia,g);
+  if(c.fl>0){ctx.fillStyle='rgba(70,140,220,.55)';poly(dia,'rgba(70,140,220,.55)')}
+  const i=y*N+x;if(P[i]>0.6&&c.t!=='water'){poly(dia,`rgba(120,80,30,${Math.min(.45,P[i]*.09)})`)}
+  if(c.t==='tree'){tree(cx,cy+2*Z);return}
+  if(c.t==='rubble'){for(let k=0;k<6;k++){const u=((k*37)%10)/10-.5,v=((k*53)%10)/10-.5;box(cx,cy,.18,.14,4+k%3*3,k%2?'#8d8478':'#a89f90',0,u*.6,v*.6)}if(c.dt&&t-c.dt<1500)smoke(cx,cy-8*Z,t,'150,140,125',1.4);return}
+  if(c.t==='grass')return;
+  const col={res:'#8fd18b',com:'#8bb8e8',ind:'#e8d38b',power:'#c9c2b3',pump:'#c9c2b3',dump:'#c9c2b3'}[c.t];
+  poly([[cx,cy-b*.9],[cx+a*.9,cy],[cx,cy+b*.9],[cx-a*.9,cy]],c.lv?'#d8d2c4':shade(col,1),c.lv?null:shade(col,.75));
+  const k=c.g?Math.min(1,(t-c.g)/350):1,s=k<1?.4+.6*k:1;let top=10;
+  if(c.t==='power'){const p=box(cx,cy,.7,.6,22*s,'#d9d2c2');wins(p,-.3,.3,.3,4,18,2,3);box(cx,cy,.12,.12,40*s,'#b9b0a4',0,.22,-.2);box(cx,cy,.12,.12,40*s,'#b9b0a4',0,-.05,-.2);smoke(cx+.21*a,cy-40*Z*s-b*.2,t);top=40}
+  else if(c.t==='pump'){const p=box(cx,cy,.5,.5,12*s,'#cfe3ef');box(cx,cy,.12,.12,30*s,'#8d939a',0,-.1,-.1);const q=box(cx,cy,.42,.42,14*s,'#5aa7d8',30*s,-.1,-.1);top=44}
+  else if(c.t==='dump'){box(cx,cy,.75,.6,14*s,'#b9b0a4');for(const [u,v,col] of [[-.2,.2,'#6d8a5a'],[.15,.25,'#8a6d5a'],[0,-.1,'#5a6d8a']])box(cx,cy,.18,.18,7,col,0,u,v);box(cx,cy,.08,.08,30*s,'#8d939a',0,.25,-.2);smoke(cx+.1*a,cy-30*Z*s,t+x*300,'170,170,170');top=30}
+  else if(!c.lv){if(!powered(x,y)){ctx.fillStyle='#f2c94c';ctx.beginPath();ctx.arc(cx,cy-8*Z,6*Z,0,7);ctx.fill()}}
+  else if(c.t==='res'){if(c.lv===1){const p=box(cx,cy,.5,.45,14*s,'#f3ead8');wins(p,-.18,.18,.225,3,11,1,2);roofP(cx,cy,.5,14*s,12*s,['#e07a5f','#5b8fd0','#6aa96a'][(x*3+y)%3]);top=26}
+    else if(c.lv===2){const p=box(cx,cy,.6,.55,26*s,'#efe6d2');wins(p,-.24,.24,.275,3,23,2,3);roofP(cx,cy,.6,26*s,14*s,['#d9644a','#4f7fc0','#3f8f5a'][(x+y*3)%3]);top=40}
+    else if(c.lv===3){const p=box(cx,cy,.7,.6,48*s,'#e9e3d6');wins(p,-.3,.3,.3,4,44,5,4);box(cx,cy,.74,.64,3*s,'#a89f90',48*s);top=51}
+    else{const p=box(cx,cy,.62,.62,92*s,'#f1e9dc');wins(p,-.27,.27,.31,4,88,10,3);box(cx,cy,.66,.66,4*s,'#c9a45a',92*s);top=96}}
+  else if(c.t==='com'){if(c.lv===1){const p=box(cx,cy,.6,.55,16*s,'#e4edf4');wins(p,-.25,.25,.275,8,14,1,3);box(cx,cy,.64,.12,2,'#5b8fd0',8*s,0,.33);top=16}
+    else if(c.lv===2){const p=box(cx,cy,.6,.6,38*s,'#cfe0ee');wins(p,-.25,.25,.3,4,35,4,3);top=38}
+    else if(c.lv===3){const p=box(cx,cy,.6,.6,72*s,'#b9d3ea');wins(p,-.25,.25,.3,4,68,8,3);box(cx,cy,.4,.4,6*s,'#7b8794',72*s);top=78}
+    else{const p=box(cx,cy,.56,.56,128*s,'#9fc3e6');wins(p,-.24,.24,.28,4,124,14,3);box(cx,cy,.36,.36,8*s,'#55606b',128*s);box(cx,cy,.04,.04,22*s,'#9aa3ab',136*s);top=158}}
+  else if(c.t==='ind'){if(c.lv===1){box(cx,cy,.7,.55,12*s,'#e6dcc4');roofP(cx,cy,.7,12*s,6*s,'#8d939a');top=18}
+    else if(c.lv===2){box(cx,cy,.75,.6,18*s,'#ddd2b8');box(cx,cy,.1,.1,34*s,'#a0522d',0,.25,-.18);smoke(cx+.04*a,cy-34*Z*s-b*.1,t+x*300,'150,130,110');top=34}
+    else{box(cx,cy,.85,.7,24*s+(c.lv>3?8:0),'#d1c6aa');for(const o of (c.lv>3?[-.3,0,.3]:[-.2,.2])){box(cx,cy,.1,.1,46*s,'#a0522d',0,o,-.25);smoke(cx+(o+.25)*a*.5,cy-46*Z*s-b*.4,t+o*900+x*200,'140,120,100',1.3)}top=46}}
+  if(['res','com','ind'].includes(c.t)&&c.lv&&!watered(x,y)){ctx.fillStyle='#3d8fe0';ctx.beginPath();ctx.arc(cx,cy-(top+10)*Z,5*Z,0,7);ctx.fill();poly([[cx-4.5*Z,cy-(top+11)*Z],[cx+4.5*Z,cy-(top+11)*Z],[cx,cy-(top+19)*Z]],'#3d8fe0')}
+  if(c.tr){for(const [u,v] of [[.32,.3],[.4,.12],[.22,.38]])box(cx,cy,.12,.12,6,'#3a3f46',0,u,v)}
+  if(c.t==='res'&&c.lv&&P[i]>2.5){ctx.fillStyle='#8a7f72';ctx.font=`bold ${11*Z}px sans-serif`;ctx.textAlign='center';ctx.fillText('☁',cx,cy-(top+6)*Z)}
+  if(c.fire)flames(cx,cy,t,Math.max(6,top*.6))}
+function draw(t){const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);const sky=ctx.createLinearGradient(0,0,0,r.height);sky.addColorStop(0,'#cfe8f5');sky.addColorStop(1,'#e8f3dc');ctx.fillStyle=sky;ctx.fillRect(0,0,r.width,r.height);
+  for(let s=0;s<2*N-1;s++)for(let y=0;y<N;y++){const x=s-y;if(x<0||x>=N)continue;drawTile(x,y,G[y*N+x],t)}
+  for(const d of dust){const p=(t-d.t)/1200;if(p>1)continue;const[cx,cy]=iso(d.x,d.y,G[d.y*N+d.x].h);ctx.fillStyle=`rgba(170,155,135,${.7*(1-p)})`;for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(cx+Math.cos(k*1.3)*20*p*cam.z,cy-10*cam.z-Math.sin(k*1.3+1)*14*p*cam.z,(6+12*p)*cam.z,0,7);ctx.fill()}}
+  if(hover&&tool!=='look'){const c=at(...hover);const[cx,cy]=iso(hover[0],hover[1],c?c.h:0),a=HW*cam.z,b=HH*cam.z;ctx.strokeStyle='#ff7a59';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx,cy-b);ctx.lineTo(cx+a,cy);ctx.lineTo(cx,cy+b);ctx.lineTo(cx-a,cy);ctx.closePath();ctx.stroke()}}
+let hover=null;
+function msg(s){const m=document.getElementById('msg');m.textContent=s;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),1800)}
+function popN(){let p=0;for(const c of G)if(c.t==='res')p+=CAP.res[c.lv];return p}
+const MIS=[['人口100人',()=>popN()>=100,2000],['人口250人',()=>popN()>=250,4000],['人口600人',()=>popN()>=600,8000],['人口1,000人',()=>popN()>=1000,15000],['人口1,500人',()=>popN()>=1500,30000]];
+function misUI(){const m=document.getElementById('mis');const cur=MIS[misI];if(!cur){m.innerHTML='全ミッション達成！';return}m.className=misDone?'done':'';m.innerHTML=misDone?`🎉 ミッション達成！ <b>+¥${MIS[misI-1]?.[2]?.toLocaleString('ja-JP')||''}</b>`:`目標：<b>${cur[0]}</b>`}
+function checkMis(){const cur=MIS[misI];if(cur&&cur[1]()){money+=cur[2];misI++;misDone=1;misUI();msg(`🎉 ミッション達成！ ¥${cur[2].toLocaleString('ja-JP')}もらった`);setTimeout(()=>{misDone=0;misUI()},2200)}}
+function hud(){for(const k of ['res','com','ind']){const e=document.getElementById('d'+k[0].toUpperCase());if(e)e.style.height=Math.max(3,Math.min(30,15+DM[k]*.35))+'px';if(e)e.style.opacity=DM[k]>0?1:.45}document.getElementById('mo').textContent='¥'+Math.round(money).toLocaleString('ja-JP');document.getElementById('po').textContent='人口 '+popN().toLocaleString('ja-JP');document.getElementById('da').textContent=`${Math.floor(month/12)+1}年目 ${month%12+1}月`}
+function apply(x,y,tl=tool){const c=at(x,y);if(!c||tl==='look'||tl==='dis')return;const T=TOOLS.find(q=>q[0]===tl),cost=T[2];
+  if(tl==='bull'){if(c.t==='grass'||c.t==='water')return;if(money<cost)return msg('お金が足りません');money-=cost;G[y*N+x]={t:c.br?'water':'grass',lv:0,g:0,h:c.h};hud();return}
+  if(c.t===tl)return;
+  if(tl==='road'&&c.t==='water'){if(money<cost*5)return msg('お金が足りません');money-=cost*5;G[y*N+x]={t:'road',br:1,lv:0,g:0,h:0};hud();return}
+  if(c.t!=='grass'&&c.t!=='tree'&&c.t!=='rubble')return msg(c.t==='water'?'水の上には建てられません':'先に撤去してください');if(money<cost)return msg('お金が足りません');money-=cost;G[y*N+x]={t:tl,lv:0,g:performance.now(),h:c.h};hud()}
+function tick(){calcP();let pop=0,cj=0,ij=0;for(const c of G){if(c.t==='res')pop+=CAP.res[c.lv];if(c.t==='com')cj+=CAP.com[c.lv];if(c.t==='ind')ij+=CAP.ind[c.lv]}
+  const dem={res:(cj+ij)*1.15+16-pop-Math.max(0,tax-10)*14,com:pop*.35-cj+6-Math.max(0,tax-12)*5,ind:pop*.45-ij+10-Math.max(0,tax-12)*5},now=performance.now();Object.assign(DM,dem);
+  const over=pop>dumpCap()+120;G.forEach(c=>{if(c.t==='res'&&c.lv)c.tr=over&&((c.lv*7+c.g)%3<1.2)?1:0});
+  for(let i=0;i<N*N;i++){const c=G[i],x=i%N,y=i/N|0;if(c.fl>0){c.fl--;if(c.fl===0&&isBld(c)&&c.lv>1)c.lv--}
+    if(!dem.hasOwnProperty(c.t)||c.fire||c.fl)continue;if(!roadNear(x,y)||!powered(x,y))continue;
+    if(c.t==='res'&&P[i]>2.5){if(c.lv>1&&Math.random()<.15){c.lv--;c.g=now}continue}
+    if(tax>=15&&c.t==='res'&&c.lv>1&&Math.random()<.2){c.lv--;c.g=now;continue}
+    let mx=pop>280?4:3;if(!watered(x,y))mx=1;if(c.tr)mx=Math.min(mx,2);if(c.lv<mx&&dem[c.t]>0&&Math.random()<.32){c.lv++;c.g=now;dem[c.t]-=8}}
+  if(!window.NOFIRE&&Math.random()<.04)fire(...randBld());
+  let roads=0,pw=0;for(const c of G){if(c.t==='road')roads++;if(c.t==='power')pw++}
+  const inc=Math.round((pop*.067+(cj+ij)*.045)*tax),exp=Math.round(roads*.2+pw*20+G.filter(c=>c.t==='pump').length*8+G.filter(c=>c.t==='dump').length*10+(pol.green+pol.drill+pol.recycle)*40);money+=inc-exp;LAST={inc,exp};month++;hud();checkMis();if(sheetK)openSheet(sheetK)}
+let LAST={inc:0,exp:0};
+function randBld(){const L=[];G.forEach((c,i)=>{if(isBld(c)&&c.lv)L.push([i%N,i/N|0])});return L.length?L[Math.floor(Math.random()*L.length)]:[-1,-1]}
+function fire(x,y){const c=at(x,y);if(!c||!isBld(c))return;c.fire=performance.now();c.fticks=0;msg('🔥 火事が発生しました！')}
+function fireTick(){const now=performance.now();const L=[];G.forEach((c,i)=>{if(c.fire)L.push(i)});for(const i of L){const c=G[i],x=i%N,y=i/N|0;c.fticks++;
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=at(x+dx,y+dy);if(n&&(isBld(n)||n.t==='tree')&&!n.fire&&Math.random()<.22){n.fire=now;n.fticks=0}}
+    if(c.fticks>=4){G[i]={t:'rubble',lv:0,g:0,h:c.h,dt:now};dust.push({x,y,t:now})}}}
+function flood(){const now=performance.now();let n=0;G.forEach((c,i)=>{const x=i%N,y=i/N|0;let d=9;for(let k=0;k<N*N;k++)if(G[k].t==='water'||(G[k].t==='road'&&G[k].br))d=Math.min(d,Math.abs(k%N-x)+Math.abs((k/N|0)-y));if(d>0&&d<=2&&(c.h||0)===0&&c.t!=='water'){c.fl=4;n++}});msg('🌊 洪水が発生しました！');return n}
+function quake(n=7){if(pol.drill)n=Math.ceil(n/2);const now=performance.now();shake=1;let k=0;for(let j=0;j<60&&k<n;j++){const[x,y]=randBld();const c=at(x,y);if(c&&c.t!=='power'){G[y*N+x]={t:'rubble',lv:0,g:0,h:c.h,dt:now};dust.push({x,y,t:now});k++}}msg('⚠️ 地震が発生しました！');hud()}
+function openSheet(k){sheetK=k;const sh=document.getElementById('sheet');if(!k){sh.hidden=true;return}sh.hidden=false;
+  if(k==='budget'){sh.innerHTML=`<h3>予算と税金</h3><div class="row"><span>税率</span><span>${tax}%</span></div><div class="sl"><i style="width:${tax/20*100}%"></i><b style="left:${tax/20*100}%"></b></div><div class="row"><span>月の税収</span><span class="p">+¥${LAST.inc.toLocaleString('ja-JP')}</span></div><div class="row"><span>月の維持費</span><span class="m">-¥${LAST.exp.toLocaleString('ja-JP')}</span></div><div class="row"><span>収支</span><span class="${LAST.inc-LAST.exp>=0?'p':'m'}">${LAST.inc-LAST.exp>=0?'+':''}¥${(LAST.inc-LAST.exp).toLocaleString('ja-JP')}</span></div>`}
+  else{const L=[['green','緑化推進','工場の公害を40%減らす'],['drill','防災訓練','災害の被害を減らす'],['recycle','リサイクル','ごみ処理場の処理量1.5倍']];sh.innerHTML=`<h3>政策</h3>`+L.map(([k2,n,d])=>`<div class="tg"><div>${n}<em>${d}・月¥40</em></div><div class="sw ${pol[k2]?'on':''}"></div></div>`).join('')}}
+const nav=document.getElementById('nav');
+function renderTools(){nav.innerHTML=TOOLS.map(([id,n,p,c])=>`<button data-t="${id}" class="${tool===id?'on':''}"><i style="background:${c};border:1px solid rgba(0,0,0,.12)"></i>${n}<small>${p?'¥'+p:['budget','policy'].includes(id)?'NEW':id==='dis'?'':'—'}</small></button>`).join('')}
+nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='budget'||b.dataset.t==='policy'){openSheet(sheetK===b.dataset.t?null:b.dataset.t);return}if(b.dataset.t==='dis'){const r=Math.random();if(r<.34)fire(...randBld());else if(r<.67)flood();else quake();return}tool=b.dataset.t;renderTools()};
+function pick(px,py){const r=cv.getBoundingClientRect();const X=px-r.left-r.width/2-cam.x,Y=py-r.top-r.height*.45-cam.y+N*HH*cam.z;const u=(X/(HW*cam.z)+Y/(HH*cam.z))/2,v=(Y/(HH*cam.z)-X/(HW*cam.z))/2;const x=Math.floor(u+.5),y=Math.floor(v+.5);return x>=0&&y>=0&&x<N&&y<N?[x,y]:null}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};if(tool!=='look'){const p=pick(e.clientX,e.clientY);if(p){apply(...p);hover=p}}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;if(tool==='look'){cam.x=drag.cx+e.clientX-drag.x;cam.y=drag.cy+e.clientY-drag.y}else{const p=pick(e.clientX,e.clientY);if(p&&(!hover||p[0]!==hover[0]||p[1]!==hover[1])){hover=p;if(['road','res','com','ind','bull'].includes(tool))apply(...p)}}});
+addEventListener('pointerup',()=>{drag=null;hover=null});
+function loop(t){const dt=Math.min(200,t-(last||t));last=t;if(shake>0)shake=Math.max(0,shake-dt/1500);acc+=dt;facc+=dt;while(acc>1500){acc-=1500;tick()}while(facc>500){facc-=500;fireTick()}draw(t);requestAnimationFrame(loop)}
+calcP();fit();renderTools();hud();misUI();requestAnimationFrame(loop);
+window.D3={setMis(i){misI=i;misDone=0;misUI()},openSheet,setTax(v){tax=v;if(sheetK)openSheet(sheetK)},setPol(k,v){pol[k]=v;if(sheetK)openSheet(sheetK)},checkMis,misUI,reset(){newMap();money=5000;month=0;hud()},pop:popN,ap:(x,y,t)=>apply(x,y,t),setTool(t){tool=t;renderTools()},tick,fireTick,fire,flood,quake,calcP,cam,hover(p){hover=p},get G(){return G},setMoney(v){money=v;hud()},setTK(v){TK=v},flat(){G.forEach(c=>{if(c.t==='water'){c.t='grass'}c.h=0})},terrain(){G.forEach((c,i)=>{const x=i%N,y=i/N|0;c.h=hillH(x,y);if(isRiver(x,y)&&c.t==='grass')c.t='water'})},setLv(x,y,l){const c=at(x,y);if(c){c.lv=l;c.g=performance.now()}}};
+</script>
+</body>
+</html>
