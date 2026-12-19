@@ -694,8 +694,13 @@ const rNode=(i,g)=>RGRP[RL[i]]===g||(stG(G[i].t,g)&&!G[i].f);
 const nbr=(i,fn)=>{const x=i%N,y=i/N|0;D4.forEach(([a,b],k)=>{const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<N&&Y<N)fn(Y*N+X,k)})};
 const elevStn=i=>{const t=G[i].t;if(t==='shin')return true;if(t!=='station')return false;let e=false;nbr(i,j=>{if(RL[j]===2)e=true});return e};
 const isElev=i=>RL[i]===2||RL[i]===4||RL[i]===5||elevStn(i);
-const deckY=i=>Math.max(...cor(i%N,i/N|0))*LV+(RL[i]===4||G[i].t==='shin'?.85:RL[i]===5?.8:.7);
-function railCalc(){ACT.fill(0);RCID.fill(-1);RC=[];
+const DECKH=new Float32Array(N*N);const deckY=i=>(DECKH[i]>0?DECKH[i]:Math.max(...cor(i%N,i/N|0)))*LV+(RL[i]===4||G[i].t==='shin'?.85:RL[i]===5?.8:.7);
+function deckCalc(){DECKH.fill(0);const seen=new Uint8Array(N*N);
+  for(let s0=0;s0<N*N;s0++){const r=RL[s0];if(seen[s0]||!(r===2||r===4||r===5))continue;const q=[s0],all=[];seen[s0]=1;let mx=0;
+    while(q.length){const i=q.pop();all.push(i);mx=Math.max(mx,...cor(i%N,i/N|0));nbr(i,j=>{if(!seen[j]&&RL[j]===r){seen[j]=1;q.push(j)}})}
+    for(const i of all)DECKH[i]=mx}
+  for(let i=0;i<N*N;i++)if(G[i].t==='station'){let m=0;nbr(i,j=>{if(RL[j]===2)m=Math.max(m,DECKH[j])});if(m)DECKH[i]=m}}
+function railCalc(){deckCalc();ACT.fill(0);RCID.fill(-1);RC=[];
   for(let i=0;i<N*N;i++){if(RL[i]===6&&G[i].t!=='road')RL[i]=0;else if(RL[i]===1&&G[i].t!=='rail')RL[i]=0;else if(G[i].t==='rail'&&RL[i]!==1)G[i]={t:'grass',lv:0}}
   const seen=new Uint8Array(N*N);
   for(const g of [1,2,3,4,5]){seen.fill(0);
@@ -1175,12 +1180,16 @@ function apply(x,y){if(!inMap({x,y}))return;const i=y*N+x,c=G[i],tl=TL[tool];
   const h=cor(x,y),mn=Math.min(...h),mx=Math.max(...h);
   if(t==='road'&&c.t==='water'){if(tool==='avenue'){msg('水の上は「道路」で橋をかけてください');return}if(mx!==mn){msg('急流には橋をかけられません');return}if(!pay(400))return;c.t='road';c.br=1;sfx('place');changed();return}
   if(c.t==='water'){msg('水辺には建てられません（道路なら橋をかけられます）');return}
+  if(t==='station'&&c.t==='rail'&&RL[i]===1){let ns=[];nbr(i,(j,k)=>{if(RL[j]===1||G[j].t==='station')ns.push(k)});
+    const straight=ns.length===2&&((ns.includes(0)&&ns.includes(1))||(ns.includes(2)&&ns.includes(3)));
+    if(mx!==mn){msg('駅は平らな線路の上に建ててください');return}if(!straight){msg('駅はまっすぐな線路の上に建ててください');return}
+    if(!pay(tl.p))return;RL[i]=0;G[i]={t:'station',lv:0};sfx('place');changed();msg('線路の上に駅を建てました');return}
   if(c.t!=='grass'&&c.t!=='tree'){msg(c.t==='rubble'?'がれきを先に「撤去」してください':'先に「撤去」で更地にしてください');return}
   if((RL[i]===2||RL[i]===4)&&t!=='road'){msg('高架の下には道路しか通せません');return}
   if(t==='road'){if(mx-mn>1){msg('急な斜面には道路を通せません');return}}
   else if(K[t].slope){if(mx===mn){msg(`${K[t].n}は斜面にしか建てられません`);return}if(K[t].minH&&mx<K[t].minH){msg(`${K[t].n}は標高${K[t].minH*10}m以上の斜面に建ててください`);return}}
   else if(mx!==mn){msg('斜面には建てられません。「地形」の「整地」で平らにしましょう');return}
-  if(STN[t]){const g=STN[t];let ok=g===2&&RL[i]===3;nbr(i,j=>{if(RGRP[RL[j]]===g||(t==='term'&&RGRP[RL[j]]===3))ok=true});if(!ok){msg(t==='ic'?'インターチェンジは高速道路のとなりに建ててください':t==='tstop'?'電停は路面電車の線路（道路）のとなりに建ててください':t==='term'?'ターミナル駅は線路（陸上・高架・新幹線）のとなりに建ててください':t==='station'?'駅は線路（陸上か高架）のとなりに建ててください。先に「鉄道」の「線路」を引きましょう':t==='metro'?'地下鉄駅は地下鉄の線路の上かとなりに建ててください':'新幹線駅は新幹線の線路のとなりに建ててください');return}}
+  if(STN[t]){const g=STN[t];let ok=g===2&&RL[i]===3;nbr(i,j=>{if(RGRP[RL[j]]===g||(t==='term'&&RGRP[RL[j]]===3))ok=true});if(!ok){msg(t==='ic'?'インターチェンジは高速道路のとなりに建ててください':t==='tstop'?'電停は路面電車の線路（道路）のとなりに建ててください':t==='term'?'ターミナル駅は線路（陸上・高架・新幹線）のとなりに建ててください':t==='station'?'駅は線路の上（陸上）か、線路のとなりに建ててください。先に「鉄道」の「線路」を引きましょう':t==='metro'?'地下鉄駅は地下鉄の線路の上かとなりに建ててください':'新幹線駅は新幹線の線路のとなりに建ててください');return}}
   if(t==='bus'&&!roadNear(x,y)){msg('バス停は道路のとなりに建ててください（大通りなら道路の上に置けます）');return}
   if((t==='pump'||t==='port'||t==='aquarium'||t==='ferry'||t==='fishport')&&!waterNear(x,y)){msg(`${K[t].n}は水辺のとなりに建ててください`);return}
   if(t==='wind'&&mn<3){msg('風力発電所は標高30m以上の高台に建ててください');return}
@@ -1253,7 +1262,7 @@ function help(){sheet(`<h3>遊び方</h3><ol>
 <li><b>区画</b>：道路に接するように住宅・商業・工業地を指定。電気と道路があると建物が育ち、水道があるとさらに大きく育ちます。指を滑らせると続けて置けます。</li>
 <li><b>道路</b>：曲がり角は自動でカーブになり、斜めになぞると斜めの道路になります。</li>
 <li><b>交通</b>：交通量が増えると渋滞して街が育ちにくくなります。大通り・バス停・駅で解消。港と空港は需要と収入を増やします。</li>
-<li><b>鉄道</b>：線路（陸上・高架・地下鉄・新幹線）を引いてから駅を建てます。線路がほかの駅か地図の端（となりの街）につながると運行します。高架は道路や川の上も通せます。バス停は大通りなら道路の上に置け、普通の道路ではとなりの空き地が必要です。</li>
+<li><b>鉄道</b>：線路（陸上・高架・地下鉄・新幹線）を引いてから、線路の上（まっすぐで平らな所）かとなりに駅を建てます。線路がほかの駅か地図の端（となりの街）につながると運行します。高架は道路や川の上も通せます。バス停は大通りなら道路の上に置け、普通の道路ではとなりの空き地が必要です。</li>
 <li><b>住宅の種類</b>：「高級住宅街」は人数が少ないかわりに税収が3倍。住みやすい場所でないと育ちません。「団地」は人数が多く、住みやすさが低くても育ちますが、税収は少なめです。</li>
 <li><b>高速道路と路面電車</b>：高速道路は高架で道路や川をまたげます。インターチェンジでつなぎ、地図の端まで延ばすと車が走り、渋滞が減って工業が伸びます。路面電車は道路の上に線路を引き、電停を2つ以上つなぐと走ります。</li>
 <li><b>公園</b>：広場・児童公園・ドッグラン・運動公園・日本庭園・植物園・中央公園。大きい公園ほど広い範囲を住みやすくします。</li>
@@ -1387,7 +1396,7 @@ function load(k=KEY){try{let s=JSON.parse(localStorage.getItem(k)||'null');if(!s
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 /* タイトル・セーブ */
-const APPV='1.5',CHANGES=[['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
+const APPV='1.5.1',CHANGES=[['1.5.1','線路のズレを修正：高架の段差をなくし、駅をまっすぐな線路の上に建てられるように'],['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
 const seenV=()=>{try{return localStorage.getItem('machi-ver')===APPV}catch(e){return true}};
 const SLOTS=['machi-s1','machi-s2','machi-s3'];let titleOn=false,tView='main',delAsk=-1;
 function meta(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');if(!s||!Array.isArray(s.V))return null;const d=+s.d||0;
