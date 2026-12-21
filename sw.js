@@ -1,5 +1,5 @@
 // まちづくり：オフラインでも遊べるようにするためのキャッシュ
-const CACHE = 'machi-v13';
+const CACHE = 'machi-v14';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './three-bundle.js'];
 
 self.addEventListener('install', e => {

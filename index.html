@@ -196,6 +196,7 @@ const K={
   solar:{n:'太陽光発電所',up:80,pr:5,d:'半径5マスに電気を届けます。公害なし。'},
   wind:{n:'風力発電所',up:40,pr:4,d:'標高30m以上の高台に建てます。半径4マスに電気を届けます。公害なし。'},
   pump:{n:'給水ポンプ',up:60,wr:7,d:'水辺に建てます。電気があれば半径7マスに水道を届けます。'},
+  silo:{n:'穀物倉庫',up:20,d:'まわり4マスの畑の収穫が1.5倍になります。ときどき人が中に落ちるので、消防署があると安心です。'},
   wtower:{n:'給水塔',up:40,wr:4,d:'どこでも建てられます。電気があれば半径4マスに水道を届けます。'},
   landfill:{n:'ごみ埋立地',up:50,gc:400,d:'400人分のごみを処理します。少し公害が出ます。'},
   incin:{n:'焼却場',up:150,gc:1200,d:'1,200人分のごみを処理します。公害が出ます。'},
@@ -257,7 +258,7 @@ const STN={station:1,metro:2,shin:3,term:1,ic:4,tstop:5},RGRP=[0,1,1,2,3,4,5],RA
 const isBld=t=>ZONE.has(t)||(!!K[t].up&&t!=='road');
 const TOOLS=[
   {c:'zone',id:'look',n:'見る',p:0},{c:'zone',id:'road',n:'道路',p:100,t:'road'},{c:'zone',id:'res',n:'住宅地',p:500,t:'res'},{c:'zone',id:'res-h',n:'高級住宅街',p:700,t:'res',sub:'h',need:1},{c:'zone',id:'res-d',n:'団地',p:600,t:'res',sub:'d'},
-  {c:'zone',id:'com',n:'商業地',p:800,t:'com'},{c:'zone',id:'com-o',n:'オフィス街',p:1000,t:'com',sub:'o',need:1},{c:'zone',id:'com-e',n:'歓楽街',p:1000,t:'com',sub:'e',need:1},{c:'zone',id:'ind',n:'工業地',p:800,t:'ind'},{c:'zone',id:'ind-f',n:'畑',p:600,t:'ind',sub:'f'},{c:'zone',id:'ind-l',n:'物流倉庫',p:1000,t:'ind',sub:'l',need:1},{c:'zone',id:'bull',n:'撤去',p:50},
+  {c:'zone',id:'com',n:'商業地',p:800,t:'com'},{c:'zone',id:'com-o',n:'オフィス街',p:1000,t:'com',sub:'o',need:1},{c:'zone',id:'com-e',n:'歓楽街',p:1000,t:'com',sub:'e',need:1},{c:'zone',id:'ind',n:'工業地',p:800,t:'ind'},{c:'zone',id:'ind-f',n:'畑',p:600,t:'ind',sub:'f'},{c:'zone',id:'silo',n:'穀物倉庫',p:1500,t:'silo'},{c:'zone',id:'ind-l',n:'物流倉庫',p:1000,t:'ind',sub:'l',need:1},{c:'zone',id:'bull',n:'撤去',p:50},
   {c:'trans',id:'avenue',n:'大通り',p:300},{c:'trans',id:'bus',n:'バス停',p:600,t:'bus'},{c:'trans',id:'hw',n:'高速道路',p:2000,need:2},{c:'trans',id:'ic',n:'インターチェンジ',p:15000,t:'ic',need:2},{c:'trans',id:'busterm',n:'バスターミナル',p:3000,t:'busterm',need:1},{c:'trans',id:'parking',n:'立体駐車場',p:1500,t:'parking'},{c:'trans',id:'ferry',n:'フェリー乗り場',p:5000,t:'ferry',need:1},
   {c:'trans',id:'port',n:'港',p:6000,t:'port',need:1},{c:'trans',id:'airport',n:'空港',p:15000,t:'airport',need:3},
   {c:'rail',id:'railg',n:'線路',p:300},{c:'rail',id:'raile',n:'高架',p:900},{c:'rail',id:'railm',n:'地下鉄',p:1500,need:2},{c:'rail',id:'rails',n:'新幹線',p:3000,need:2},
@@ -423,6 +424,7 @@ function obj(c,cx,cy,now,k,s){const t=c.t;
     case 'solar':{const p=(a,b,z)=>[cx+(a-b)*HW,cy+(a+b)*HH-z];for(const [u,v] of [[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]]){ctx.strokeStyle=sh('#6b6f76');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p(u,v+.1,0));ctx.lineTo(...p(u,v+.1,4*k));ctx.stroke();
       poly([p(u-.17,v-.13,9*k),p(u+.17,v-.13,9*k),p(u+.17,v+.15,3*k),p(u-.17,v+.15,3*k)],sh('#2b4c86'));ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(...p(u,v-.13,9*k));ctx.lineTo(...p(u,v+.15,3*k));ctx.stroke()}return 14}
     case 'wind':{prism(cx,cy,.14,3,'#cfd5da');const top=[cx,cy-44*k];ctx.strokeStyle=sh('#eef1f3');ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(...top);ctx.stroke();const a0=RM?0:now/400;ctx.lineWidth=2;ctx.strokeStyle=sh('#ffffff');ctx.beginPath();for(let j=0;j<3;j++){const a=a0+j*2.094;ctx.moveTo(...top);ctx.lineTo(top[0]+Math.cos(a)*16*k,top[1]+Math.sin(a)*16*k)}ctx.stroke();circ(top[0],top[1],2.2,sh('#c9ced3'));return 50}
+    case 'silo':cyl(cx-6,cy-2,7,30*k,'#dfe3e7');cyl(cx+7,cy-4,6,26*k,'#cfd5db');prism(cx+8,cy+7,.3,9*k,'#b8442f');return 38;
     case 'pump':box(cx,cy,-.34,-.28,.1,.16,12*k,'#8fa9bf');cyl(cx+10,cy+3,7,14*k,'#5f9fd0');return 24;
     case 'wtower':{ctx.strokeStyle=sh('#7b8794');ctx.lineWidth=1.6;ctx.beginPath();for(const [x,y] of [[-8,0],[8,0],[0,5],[0,-5]]){ctx.moveTo(cx+x,cy+y);ctx.lineTo(cx+x*.5,cy-24*k)}ctx.stroke();cyl(cx,cy-24*k,10,12*k,'#7fb3d5');return 42}
     case 'incin':prism(cx-12,cy-6,.1,44*k,'#8a8580');smoke(cx-12,cy-6-44*k-3,now,1);box(cx,cy,-.28,-.2,.32,.32,18*k,'#aaa49b');wins(cx+2,cy+3,.6,8*k,1,2,s,0,'#6f6a63');return 50;
@@ -608,10 +610,11 @@ function tick(){day++;mon=monthOf(day);const now=performance.now();if(rain>0)rai
     else if(d<-.4&&c.lv&&Math.random()<.01){c.lv--;c.g=now}}
   calc();if(chg||G.some(c=>c.g===now))D.bld=1;if(ov!=='none')D.terr=D.road=1;{const wn=G.some(c=>c.fl||c.wp);if(wn||wasWet)D.water=1;wasWet=wn}
   const r=rankOf(st.pop);if(r>best){best=r;news(`${cname}${RANKS[r][1]}に発展しました！`+(TOOLS.some(t=>t.need===r)?' 新しい施設が建てられます':''),2);renderTools()}
-  checkMis();if(day%30===0)monthly();hud()}
+  rescT();checkMis();if(day%30===0)monthly();hud()}
+const nearSilo=i=>{const x=i%N,y=i/N|0;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N&&G[Y*N+X].t==='silo'&&!G[Y*N+X].f)return true}return false};
 function budget(){const rI=(st.rt||0)*tax.r*.45,cI=st.cj*tax.c*.55,iI=st.ij*tax.i*.55;let tour=0,trade=0,farm=0,road=0,pub=0,util=0;
   const win=mon===12||mon<=2;G.forEach((c,i)=>{road+=RUP[RL[i]];if(c.f)return;const k=K[c.t];if(c.t==='road'){road+=c.av?12:5;if(c.bs)pub+=30}else if(c.t==='rail'){}else if(k.up){if(UTIL.has(c.t))util+=k.up;else pub+=k.up}
-    if(c.t==='com'&&c.sub==='e')tour+=c.lv*60;if(k.tour&&(!STN[c.t]||ACT[i]))tour+=c.t==='ski'&&win?1200:k.tour;if(c.t==='port')trade+=500;if(c.t==='ind'&&c.sub==='f'&&c.lv&&(mon===9||mon===10))farm+=c.lv*120});
+    if(c.t==='com'&&c.sub==='e')tour+=c.lv*60;if(k.tour&&(!STN[c.t]||ACT[i]))tour+=c.t==='ski'&&win?1200:k.tour;if(c.t==='port')trade+=500;if(c.t==='ind'&&c.sub==='f'&&c.lv&&(mon===9||mon===10))farm+=c.lv*120*(nearSilo(i)?1.5:1)});
   if(pol.tour)tour*=1.5;if(fest)tour+=200;
   const polC=POL.reduce((s,p)=>s+(pol[p.id]?p.c:0),0),loan=loans.reduce((s,l)=>s+l.pay,0);
   return{rI,cI,iI,tour,trade,farm,road,pub,util,polC,loan,inc:rI+cI+iI+tour+trade+farm,exp:road+pub+util+polC+loan}}
@@ -620,7 +623,7 @@ function monthly(){const b=budget(),net=b.inc-b.exp,m=monthOf(day-1);if(!sb)mone
   okM=net>=0?okM+1:0;negM=money<0&&!sb?negM+1:0;
   approval();
   hist.p.push(st.pop);hist.m.push(Math.round(money));hist.a.push(appr);for(const k in hist)if(hist[k].length>120)hist[k].shift();
-  msg(`${m}月の収支 ${net>=0?'+':''}${yen(net)}（収入 ${yen(b.inc)}・支出 ${yen(b.exp)}）`);if(net>0)sfx('coin');if(b.farm>0)news(`🌾 収穫の秋！ 畑の収穫で${yen(b.farm)}の収入がありました`);
+  msg(`${m}月の収支 ${net>=0?'+':''}${yen(net)}（収入 ${yen(b.inc)}・支出 ${yen(b.exp)}）`);if(net>0)sfx('coin');if(b.farm>0)news(`🌾 収穫の秋！ 畑の収穫で${yen(b.farm)}の収入がありました`+(cnt('silo')?'（穀物倉庫で1.5倍）':''));if(!resc&&cnt('silo')&&Math.random()<.2)siloEv();
   if(polLeft>=3)news(`公害・病気で住民が引っ越しています（${polLeft}件）`);polLeft=0;
   G.forEach(c=>{delete c.gb});if(st.gar>1){const z=[];G.forEach((c,i)=>{if(ZONE.has(c.t)&&c.lv)z.push(c)});for(let k=0;k<Math.min(14,Math.ceil((st.gar-1)*20));k++)if(z.length)z[Math.random()*z.length|0].gb=1;if(Math.random()<.5)news('ごみの回収が追いつきません！ ごみ処理施設を増やしましょう')}
   crimeEv=0;if(st.crime>.35&&st.pop>80&&Math.random()<.35){crimeEv=1;news(['空き巣が多発しています。警察署を増やしましょう','ひったくり事件が相次いでいます','夜の繁華街で事件が増えています'][Math.random()*3|0])}
@@ -650,6 +653,11 @@ function events(m){if(!dis)return;const f=[0,.5,1,2][dis];
   if(!smog&&st.avgP>2.2&&Math.random()<.3*f)return smogEv();
   if(!epi&&st.pop>200&&st.svc<.5&&Math.random()<.05*f)return epiEv();
   if(Math.random()<.07*f)drain()}
+let resc=null;
+function siloEv(){const s=[];for(let i=0;i<N*N;i++)if(G[i].t==='silo'&&!G[i].f)s.push(i);if(!s.length)return msg('穀物倉庫がありません');const i=s[Math.random()*s.length|0],fs=cnt('fire')>0;resc={i,t:fs?9:18,fs};D.bld=1;
+  news(fs?'🚨 穀物倉庫に人が落ちた！ 消防隊が出動します':'🚨 穀物倉庫に人が落ちた！ 消防署がないので、となりの街から消防隊が向かっています…')}
+function rescT(){if(!resc)return;if(!G[resc.i]||G[resc.i].t!=='silo'){resc=null;D.bld=1;return}resc.t--;D.bld=1;
+  if(resc.t===4)news(resc.fs?'🚒 消防士が無事に救助しました！ けが人なし👏':'🚒 やっと救助されました…！ 消防署があればもっと早く助けられます',2);if(resc.t<=0)resc=null}
 function ownedTiles(){const o=[];for(let i=0;i<N*N;i++)if(owned(i%N,i/N|0))o.push(i);return o}
 function igniteRandom(){const b=ownedTiles().filter(i=>G[i].t!=='tree'&&burnable(G[i])&&!G[i].f);if(!b.length)return msg('燃える建物がありません');const i=b[Math.random()*b.length|0];G[i].f=7;D.bld=1;clearUndo();news(`${K[G[i].t].n}で火災が発生しました！`)}
 function quake(){const o=ownedTiles(),b=o.filter(i=>isBld(G[i].t)),src=b.length?b:o,c0=src[Math.random()*src.length|0];
@@ -917,6 +925,8 @@ function partsFor(c,cx,b,cz,k,s){const t=c.t,L=c.lv,a=(kind,u,v,z,sx,hh,sz,col,r
     case 'solar':f(0,0,0,.94,.01,.94,'#dcd6c8');for(const [u,v] of [[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]]){A3('cyl',cx+u,b,cz+v,.03,PX(6),.03,'#6b6f76');A3('box',cx+u,b+PX(6),cz+v,.36,.02,.3,'#22437c',-.45)}top=.3;break;
     case 'wind':a('cyl',0,0,0,.06,PX(44),.06,'#eef1f3');a('box',0,-.03,PX(44),.08,.07,.14,'#e0e4e7');windHubs.push([cx,b+(PX(44)+.035)*k,cz+.05,s]);top=PX(60);break;
     case 'pump':a('box',-.1,-.06,0,.44,PX(12),.44,'#8fa9bf');a('cyl',.22,.22,0,.26,PX(14),.26,'#5f9fd0');top=PX(16);break;
+    case 'silo':for(const [u,v,d,h,col] of [[-.2,-.16,.3,46,'#dfe3e7'],[.14,-.24,.26,40,'#cfd5db']]){a('cyl',u,v,0,d,PX(h),d,col);for(let q=1;q<4;q++)a('cyl',u,v,PX(h*q/4),d+.012,PX(1.2),d+.012,'#9aa3ab');a('cone',u,v,PX(h),d+.02,.12,d+.02,'#8d969e')}
+      a('box',-.03,-.2,PX(40),.28,.03,.05,'#7b8794');a('wbox',.26,.1,0,.34,PX(12),.24,'#b8442f');a('roof',.26,.1,PX(12),.38,PX(7),.28,'#5b4a3a');a('box',.26,.225,0,.13,PX(8),.01,'#efe9df');top=PX(50);break;
     case 'wtower':for(const [u,v] of [[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])a('cyl',u,v,0,.035,PX(24),.035,'#7b8794');a('cyl',0,0,PX(24),.38,PX(12),.38,'#7fb3d5');a('cone',0,0,PX(36),.4,.1,.4,'#6a9cc0');top=PX(40);break;
     case 'incin':a('box',.05,.06,0,.6,PX(18),.52,'#aaa49b');a('cyl',-.26,-.26,0,.12,PX(44),.12,'#8a8580');smokeSrc.push([cx-.26,b+PX(44)*k+.05,cz-.26,1]);top=PX(44);break;
     case 'recycle':a('box',0,0,0,.64,PX(16),.52,'#4caf7d');a('box',0,0,PX(16),.5,.02,.38,'#e9f5ee');top=PX(18);break;
@@ -986,6 +996,12 @@ function partsFor(c,cx,b,cz,k,s){const t=c.t,L=c.lv,a=(kind,u,v,z,sx,hh,sz,col,r
   }
   if(!NOPAD.has(c.t)&&!ZONE.has(c.t))f(0,0,0,.94,.012,.94,'#cfc8ba');
   return top*k}
+function rescP(x,y,b,top){const X=x+.5,Z=y+.5,on=resc.t>4,fl=day%2,man=(u,v,col,hat)=>{A3('box',X+u,b,Z+v,.05,.08,.04,col);A3('ball',X+u,b+.105,Z+v,.05,.05,.05,'#f1c9a5');A3('ball',X+u,b+.135,Z+v,.055,.03,.055,hat)};
+  A3('box',X+.02,b+.03,Z+.34,.5,.13,.2,'#d8322a');A3('box',X+.3,b+.03,Z+.34,.13,.16,.2,'#e2433a');A3('box',X+.37,b+.1,Z+.34,.01,.06,.16,'#bfe3f5');A3('box',X-.02,b+.165,Z+.34,.42,.02,.07,'#cfd5db');A3('box',X+.02,b+.09,Z+.441,.44,.02,.005,'#f4f4f4');
+  for(const u of [-.15,.22])for(const v of [.24,.44])A3('cyl',X+u,b,Z+v,.07,.06,.07,'#23272e');
+  A3('box',X+.3,b+.19,Z+.34,.06,.04,.12,fl?'#ff2a2a':'#3a7bff');A3('box',X-.2,b,Z+.0,.06,top,.02,'#c9cfd5');
+  if(on){badgeList.push([X-.2,b+top+.35,Z-.16,'r']);man(-.1,.12,'#3a3f8f','#ffd23a');man(-.28,.06,'#3a3f8f','#ffd23a')}
+  else{man(-.08,.12,'#3a3f8f','#ffd23a');man(.0,.14,'#4fa0d8','#5b4a3a');man(-.3,.08,'#3a3f8f','#ffd23a')}}
 function buildParts(now){for(const k in PART)PART[k].length=0;windHubs=[];smokeSrc=[];fireSrc=[];badgeList=[];let anim=false;
   for(let i=0;i<N*N;i++){const c=G[i],t=c.t;if(t==='grass'||t==='water')continue;const x=i%N,y=i/N|0,h=cor(x,y),mn=Math.min(...h),ha=(h[0]+h[1]+h[2]+h[3])/4,b=mn*LV,s=hash(x,y);
     if(t==='rail')continue;
@@ -1000,7 +1016,7 @@ function buildParts(now){for(const k in PART)PART[k].length=0;windHubs=[];smokeS
     let bb=b;if(STN[t]&&elevStn(i)){bb=deckY(i);A3('box',x+.5,bb-.07,y+.5,.98,.07,.98,'#b9b4ab');for(const [u,v] of [[.2,.2],[.8,.2],[.2,.8],[.8,.8]])A3('box',x+u,b-.1,y+v,.1,bb-.07-b+.1,.1,'#a8a39a')}
     if(t==='tanada'){const gx=h[1]+h[2]-h[0]-h[3],gz=h[3]+h[2]-h[0]-h[1],ax=Math.abs(gx)>=Math.abs(gz),col=mon>=9&&mon<=10?'#d9b44a':winter()?'#a99a78':mon>=4&&mon<=5?'#7fb7c9':'#78b35c';
       for(let q=0;q<4;q++){const w=.125+q*.25,u=ax?w:.5,v=ax?.5:w,tp=bil(h,u,v)*LV;A3('box',x+u,b-.05,y+v,ax?.23:.94,tp-b+.06,ax?.94:.23,col);A3('box',x+u+(ax?.115:0),b-.05,y+v+(ax?0:.115),ax?.03:.94,tp-b+.075,ax?.94:.03,'#9b8460')}}
-    const top=partsFor(c,x+.5,bb,y+.5,k,s);
+    const top=partsFor(c,x+.5,bb,y+.5,k,s);if(resc&&resc.i===i)rescP(x,y,b,top);
     if(PTREE[t])for(const [u,v,sc] of PTREE[t])treeP(x,y,h,.5+u,.5+v,sc,t==='garden',false);
     if(c.f)fireSrc.push([x+.5,b+Math.max(top,.25)*.6,y+.5]);
     if(c.gb)for(const [u,v] of [[.34,.3],[.4,.2],[.28,.38]])A3('ball',x+.5+u,b+.04,y+.5+v,.1,.09,.1,'#3a3f46');
@@ -1270,6 +1286,7 @@ function help(){sheet(`<h3>遊び方</h3><ol>
 <li><b>住宅の種類</b>：「高級住宅街」は人数が少ないかわりに税収が3倍。住みやすい場所でないと育ちません。「団地」は人数が多く、住みやすさが低くても育ちますが、税収は少なめです。</li>
 <li><b>高速道路と路面電車</b>：高速道路は高架で道路や川をまたげます。インターチェンジでつなぎ、地図の端まで延ばすと車が走り、渋滞が減って工業が伸びます。路面電車は道路の上に線路を引き、電停を2つ以上つなぐと走ります。</li>
 <li><b>公園</b>：広場・児童公園・ドッグラン・運動公園・日本庭園・植物園・中央公園。大きい公園ほど広い範囲を住みやすくします。</li>
+<li><b>穀物倉庫</b>：「区画」の「穀物倉庫」で置けます。まわり4マスの畑の秋の収穫が1.5倍に。ときどき人が中に落ちて、消防隊が救助に来ます（消防署があると早く助けられます）。</li>
 <li><b>工業の種類</b>：「畑」（公害なし。季節で作物が育ち、秋（9〜10月）に収穫の収入）と「物流倉庫」（公害少なめ・トラックで交通量が多い）も選べます。</li>
 <li><b>商業と娯楽</b>：商業地は「商業地（お店）」「オフィス街（雇用が多い）」「歓楽街（観光収入、ただし周りの犯罪・騒音が増える）」の3種類。区画の上からなぞると種類を変えられます（¥200）。「娯楽」タブの施設は住みやすさと観光収入を上げます。</li>
 <li><b>観光</b>：棚田・温泉旅館・スキー場・展望台は斜面専用。ゴルフ場・遊園地・動物園・宇宙センターは土地を広げると解放されます。</li>
@@ -1302,7 +1319,7 @@ function statsSheet(){const s=st,row=(a,b,ng)=>`<dt>${a}</dt><dd class="${ng?'ng
 function voicesSheet(){sheet(`<h3>住民の声</h3><p class="small">支持率 ${appr}%。毎月、住民の不満や喜びが届きます。</p>${voices.length?voices.map(v=>`<div class="voice"><p>「${esc(v.q)}」</p><span class="small">${esc(v.n)}さん（${esc(v.j)}）・${Math.floor(v.d/360)+1}年${monthOf(v.d-1)}月</span></div>`).join(''):'<p>1か月たつと声が届きます。</p>'}<div class="btns"><button class="pri" data-a="close">閉じる</button></div>`)}
 function eventsSheet(){sheet(`<h3>イベント</h3><p>街でイベントを開くと、しばらく支持率と商業の需要が上がります。</p>${fest?`<p class="tip">開催中（あと${fest}日）</p>`:''}<div class="row"><div class="gr"><b>お祭り</b><span>支持率+10・45日間</span></div><button data-a="fest-1"${fest?' disabled':''}>${sb?'開く':'¥2,000で開く'}</button></div><div class="row"><div class="gr"><b>花火大会</b><span>支持率+15・夜空に花火・45日間</span></div><button data-a="fest-2"${fest?' disabled':''}>${sb?'開く':'¥5,000で開く'}</button></div><div class="btns"><button class="pri" data-a="close">閉じる</button></div>`)}
 function disSheet(){sheet(`<h3>災害</h3><p>火災・地震・洪水・竜巻・公害・感染症がランダムに起きます。</p><div class="seg inl" role="group" aria-label="災害の頻度">${['なし','少ない','普通','多い'].map((n,i)=>`<button data-a="dis${i}" aria-pressed="${dis===i}">${n}</button>`).join('')}</div>
-<p style="margin-top:14px">いますぐ起こす</p><div class="btns" style="margin-top:4px">${[['fire','火災'],['quake','地震'],['flood','洪水'],['tornado','竜巻'],['smog','スモッグ'],['drain','工場排水'],['epi','感染症']].map(([k,n])=>`<button data-a="ev-${k}">${n}</button>`).join('')}</div><div class="btns"><button class="pri" data-a="close">閉じる</button></div>`)}
+<p style="margin-top:14px">いますぐ起こす</p><div class="btns" style="margin-top:4px">${[['fire','火災'],['quake','地震'],['flood','洪水'],['tornado','竜巻'],['smog','スモッグ'],['drain','工場排水'],['epi','感染症'],['silo','穀物倉庫の救助']].map(([k,n])=>`<button data-a="ev-${k}">${n}</button>`).join('')}</div><div class="btns"><button class="pri" data-a="close">閉じる</button></div>`)}
 function settingsSheet(){sheet(`<h3>設定</h3><div class="row"><div class="gr"><b>昼と夜の移り変わり</b><span>オフにすると常に昼（ダークモードでは常に夜）</span></div><button data-a="dn" aria-pressed="${dn}">${dn?'オン':'オフ'}</button></div><div class="row"><div class="gr"><b>効果音</b><span>建設・災害・収入の音</span></div><button data-a="snd" aria-pressed="${snd}">${snd?'オン':'オフ'}</button></div><div class="row"><div class="gr"><b>画質</b><span>高画質は影がくっきりしますが、電池の減りが早くなります</span></div><button data-a="q" aria-pressed="${!!quality}">${quality?'高画質':'標準'}</button></div><p class="small" style="margin-top:10px">モード：${sb?'サンドボックス（お金無限・全施設解放）':'ふつう'}</p><div class="btns"><button class="pri" data-a="close">閉じる</button></div>`)}
 function newsSheet(){sheet(`<h3>ニュース</h3>${logs.length?`<ul>${logs.map(l=>`<li><span class="small">${Math.floor(l.d/360)+1}年${monthOf(l.d)}月</span> ${esc(l.t)}</li>`).join('')}</ul>`:'<p>まだニュースはありません。</p>'}<div class="btns"><button class="pri" data-a="close">閉じる</button></div>`)}
 function fired(){sheet(`<h3>市長を解任されました</h3><p>赤字が12か月続き、議会で不信任されました。</p><div class="btns"><button data-a="new">新しい街をつくる</button><button class="pri" data-a="forgive">続ける（やり直しの機会）</button></div>`)}
@@ -1316,7 +1333,7 @@ $('sheet').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(
   else if(k==='title'){save();showTitle()}
   else if(k==='fit'){fitAll();closeSheet()}else if(k==='town'){focusTown();closeSheet()}
   else if(/^dis\d$/.test(k)){dis=+k[3];save();disSheet()}
-  else if(k.startsWith('ev-')){closeSheet();({fire:igniteRandom,quake,flood,tornado,smog:smogEv,drain:()=>drain(true),epi:epiEv})[k.slice(3)]()}
+  else if(k.startsWith('ev-')){closeSheet();({fire:igniteRandom,quake,flood,tornado,smog:smogEv,drain:()=>drain(true),epi:epiEv,silo:siloEv})[k.slice(3)]()}
   else if(k.startsWith('tax-')){const z=k[4],d=k.endsWith('+1')?1:-1;tax[z]=clamp(tax[z]+d,0,20);calc();hud();budgetSheet()}
   else if(k==='loan'){if(loans.length<3){money+=20000;loans.push({rem:24,pay:1000});msg('¥20,000を借りました');hud();budgetSheet()}}
   else if(k.startsWith('pol-')){const id=k.slice(4);pol[id]=!pol[id];calc();checkMis();hud();policySheet()}
@@ -1400,12 +1417,12 @@ function load(k=KEY){try{let s=JSON.parse(localStorage.getItem(k)||'null');if(!s
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 /* タイトル・セーブ */
-const APPV='1.5.2',CHANGES=[['1.5.2','「畑」を追加：季節で作物が育ち、秋に収穫の収入が入る（TikTokのコメントから）'],['1.5.1','線路のズレを修正：高架の段差をなくし、駅をまっすぐな線路の上に建てられるように'],['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
+const APPV='1.5.3',CHANGES=[['1.5.3','「穀物倉庫」を追加：まわりの畑の収穫が1.5倍。ときどき人が落ちて消防士が救助（TikTokのコメントから）'],['1.5.2','「畑」を追加：季節で作物が育ち、秋に収穫の収入が入る（TikTokのコメントから）'],['1.5.1','線路のズレを修正：高架の段差をなくし、駅をまっすぐな線路の上に建てられるように'],['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
 const seenV=()=>{try{return localStorage.getItem('machi-ver')===APPV}catch(e){return true}};
 const SLOTS=['machi-s1','machi-s2','machi-s3'];let titleOn=false,tView='main',delAsk=-1;
 function meta(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');if(!s||!Array.isArray(s.V))return null;const d=+s.d||0;
   return`${esc(String(s.n||'みどり').slice(0,8))}・${Math.floor(d/360)+1}年目${monthOf(d)}月・人口${(+s.p||0).toLocaleString('ja-JP')}人${s.sb?'・サンドボックス':''}${s.at?`<br>${new Date(s.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 保存`:''}`}catch(e){return null}}
-function enterGame(){mon=monthOf(day);trains=[];cars=[];clearUndo();calc();best=Math.max(best,rankOf(st.pop));hud();renderTools();dirtyAll();focusTown();mmDirty=true;tool='road';cat='zone';ov='none';updLegend();renderTools()}
+function enterGame(){mon=monthOf(day);trains=[];resc=null;cars=[];clearUndo();calc();best=Math.max(best,rankOf(st.pop));hud();renderTools();dirtyAll();focusTown();mmDirty=true;tool='road';cat='zone';ov='none';updLegend();renderTools()}
 function showTitle(v='main'){titleOn=true;tView=v;delAsk=-1;setSpeed(0);closeSheet();$('title').hidden=false;drawTitle()}
 function hideTitle(){titleOn=false;$('title').hidden=true;setSpeed(1)}
 function drawTitle(){const b=$('tbody'),am=meta(KEY);
