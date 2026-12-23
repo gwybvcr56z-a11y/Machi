@@ -24,6 +24,7 @@ button,input{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#inside{position:fixed;inset:0;z-index:100;background:#0e1620;display:flex;flex-direction:column}#inside canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}#inside .ibar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:rgba(255,255,255,.96)}#inside .ibar b{font-size:18px;font-weight:800}#inside .ibar span{flex:1;font-size:12px;color:#667}#inside .ibar button{border:0;background:#e8edf2;width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer}#inside .icap{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:rgba(18,28,40,.86);color:#fff;padding:8px 16px;border-radius:16px;font-size:15px;font-weight:700;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
 </style></head><body><div id="app">
 
 <style>
@@ -955,7 +956,7 @@ function partsFor(c,cx,b,cz,k,s){const t=c.t,L=c.lv,a=(kind,u,v,z,sx,hh,sz,col,r
     case 'garden':f(0,0,0,.94,.02,.94,'#8fcf6a');a('cyl',.08,.05,.015,.46,.01,.34,'#4f9fc6');a('box',.08,.05,.02,.08,.03,.4,'#d1452f');for(const [u,v] of [[-.15,.3],[.3,-.25],[-.05,-.32]])a('ball',u,v,.02,.1,.08,.09,'#8d8a84');a('box',.36,.36,0,.05,PX(6),.05,'#9aa0a6');top=PX(8);break;
     case 'botanic':f(0,0,0,.94,.02,.94,'#8fcf6a');a('ball',-.05,-.08,0,.62,.5,.55,'#cfeaf2');for(const [u,col] of [[-.3,'#ff6b8a'],[-.1,'#f2c94c'],[.1,'#b05cd6'],[.3,'#ff8a2a']])a('box',u,.36,.02,.16,.04,.12,col);top=.3;break;
     case 'central':f(0,0,0,.94,.02,.94,'#7fcf5f');a('cyl',.22,.22,.015,.38,.01,.3,'#6fc3e6');a('box',-.05,.1,.02,.9,.004,.06,'#e3d6b8');top=.2;break;
-    case 'term':ar('box',0,0,.012,1,.012,.4,'#8a8076');for(const o of [-.1,-.03,.03,.1])ar('box',0,o,.024,1,.012,.02,'#5d6168');for(const o of [-.27,.27])ar('box',0,o,0,.96,PX(5),.14,'#e6e1d6');ar('box',0,0,PX(15),1,.03,.66,'#cfe3ef');ar('wbox',0,.42,0,.96,PX(26),.14,'#c45a3c');ar('wbox',0,.42,PX(26),.2,PX(12),.16,'#c45a3c');ar('cone',0,.42,PX(38),.2,PX(8),.16,'#5d6168');ar('box',-.4,.42,PX(26),.14,PX(6),.16,'#5d6168');ar('box',.4,.42,PX(26),.14,PX(6),.16,'#5d6168');top=PX(46);break;
+    case 'term':ar('box',0,0,.012,1,.012,.4,'#8a8076');for(const o of [-.1,-.03,.03,.1])ar('box',0,o,.024,1,.012,.02,'#5d6168');for(const o of [-.27,.27])ar('box',0,o,0,.96,PX(5),.14,'#e6e1d6');for(const o of [-.33,0,.33])ar('cyl',o,-.27,PX(5),.03,PX(14),.03,'#7b8794');ar('box',0,0,PX(19),1,.03,.66,'#cfe3ef');ar('box',0,0,PX(19)+.03,1,.012,.06,'#5d6168');ar('wbox',0,.42,0,.98,PX(34),.16,'#e6e1d6');ar('box',0,.42,PX(34),1,PX(3),.18,'#c45a3c');ar('wbox',0,.42,PX(37),.26,PX(26),.18,'#e6e1d6');ar('box',0,.42,PX(63),.3,PX(3),.2,'#c45a3c');ar('box',0,.33,PX(46),.14,PX(9),.012,'#ffffff');ar('box',0,.325,PX(50),.012,PX(4),.012,'#2b2f36');ar('cone',0,.42,PX(66),.24,PX(12),.18,'#5d6168');for(const u of [-.4,.4])ar('box',u,.42,PX(34),.16,PX(10),.17,'#c45a3c');top=PX(78);break;
     case 'busterm':f(0,0,0,.94,.012,.94,'#8d939a');a('box',0,-.25,PX(12),.86,.03,.3,'#e9eef2');for(const u of [-.35,0,.35])a('cyl',u,-.25,0,.025,PX(12),.025,'#7b8794');for(const u of [-.24,.1])a('box',u,.18,0,.28,.13,.12,'#2f9e6e');a('wbox',.3,.25,0,.24,PX(8),.3,'#dfe6ec');top=PX(14);break;
     case 'parking':for(let q=0;q<4;q++){a('box',0,0,q*PX(7),.86,.025,.86,'#a8a39a');if(q<3)for(const [u,v,col] of [[-.25,-.2,'#e0453a'],[.1,.2,'#f4f4f4'],[.28,-.18,'#2f6fd0']])a('box',u+q*.03,v,q*PX(7)+.025,.12,.07,.2,col)}for(const [u,v] of [[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4]])a('box',u,v,0,.05,PX(21),.05,'#8d939a');a('box',.38,0,PX(21),.04,PX(5),.2,'#2f6fd0');top=PX(26);break;
     case 'ferry':f(0,0,0,.94,.012,.94,'#9aa3ad');a('wbox',-.2,-.2,0,.4,PX(10),.4,'#e6f1f6');a('box',-.2,-.2,PX(10),.44,.02,.44,'#2f6fd0');a('box',.25,.2,0,.38,.1,.18,'#f4f6f8');a('box',.22,.2,.1,.2,.08,.14,'#e0453a');top=PX(14);break;
@@ -1265,6 +1266,84 @@ function tipFor(c,i,x,y){if(c.f)return'燃えています。消防署の範囲�
   if(c.jam)return'前の道路が渋滞していて育ちにくくなっています。大通りやバス停で解消しましょう。';
   const d=c.t==='res'?st.dR:c.t==='com'?st.dC:st.dI;if(d<=0)return'いまは需要がありません。上の「住・商・工」のバーや税率を見直しましょう。';
   return'条件はそろっています。そのうち育ちます。'}
+// ---- 駅の中（内装ビュー） ----
+const INSIDE={station:{n:'駅',isl:1,col:0x3fa37a,roof:'flat',car:4},metro:{n:'地下鉄駅',isl:1,col:0x2f6fd0,roof:'under',car:4},shin:{n:'新幹線駅',isl:1,col:0x2f6fd0,roof:'flat',car:6,shin:1},term:{n:'ターミナル駅',isl:3,col:0xc45a3c,roof:'dome',car:6,big:1}};
+let insideV=null;
+function signTex(txt,bg,fg,w=256,h=96){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.beginPath();g.roundRect(4,4,w-8,h-8,14);g.fill();g.fillStyle=fg;g.font=`800 ${Math.round(h*.46)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function boardTex(rows){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#101418';g.fillRect(0,0,512,256);g.fillStyle='#ffcf3a';g.font='800 34px system-ui,sans-serif';g.fillText('発車案内',18,44);g.font='700 30px system-ui,sans-serif';rows.forEach((r,i)=>{g.fillStyle=['#7fe08a','#ffffff','#ff9b7a'][i%3];g.fillText(r,18,96+i*52)});const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function openInside(t,name){if(insideV)closeInside();const P=INSIDE[t];if(!P)return;
+  const ov=document.createElement('div');ov.id='inside';ov.innerHTML=`<div class="ibar"><b>${name||P.n}の中</b><span>ドラッグで回転・2本指で拡大</span><button data-i="x" aria-label="閉じる">✕</button></div><canvas></canvas><div class="icap"></div>`;document.body.appendChild(ov);
+  const cvs=ov.querySelector('canvas');let r;try{r=new THREE.WebGLRenderer({canvas:cvs,antialias:true})}catch(e){ov.remove();msg('この端末では駅の中を表示できません');return}
+  r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  const sc=new THREE.Scene(),under=P.roof==='under';sc.background=new THREE.Color(under?0x1b2230:0xbfe2f2);sc.fog=new THREE.Fog(sc.background,70,150);
+  const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;sc.environmentIntensity=.5;
+  sc.add(new THREE.HemisphereLight(under?0xdfe8ff:0xe6f4ff,0x6b5d4a,under?1.6:1.3));const sl=new THREE.DirectionalLight(0xfff2dc,under?1.2:2.6);sl.position.set(-20,40,25);sl.castShadow=true;const S=sl.shadow.camera;S.left=-45;S.right=45;S.top=35;S.bottom=-35;S.far=120;sl.shadow.mapSize.set(2048,2048);sl.shadow.bias=-.0004;sc.add(sl);
+  const BOX=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),CYL=new THREE.CylinderGeometry(.5,.5,1,14).translate(0,.5,0),BALL=new THREE.IcosahedronGeometry(.5,2);
+  const mats={},M=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]||(mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.03},o)))};
+  const add=(g,c,x,y,z,sx,sy,sz,o,par=sc)=>{const m=new THREE.Mesh(g,c.isMaterial?c:M(c,o));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=m.receiveShadow=true;par.add(m);return m};
+  const box=(...a)=>add(BOX,...a);
+  const sign=(txt,x,y,z,s=1,bg='#1f3f6e',fg='#fff')=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(txt,bg,fg,txt.length>4?384:256),depthTest:true}));sp.position.set(x,y,z);sp.scale.set((txt.length>4?6:4)*s*1.3,1.5*s*1.3,1);sc.add(sp);return sp};
+  // レイアウト：線路はX方向。x<0 がコンコース（改札・お店）、x>0 がホーム
+  const isl=P.isl,TW=4.4,IW=3.2,unit=IW+TW*2,W=isl*unit,z0=-W/2,L=P.big?46:38;
+  const floorC=under?0xb9c2cc:0xd8d2c6;
+  box(under?0x2e3540:0x9cc27a,L/2-10,-1.2,0,140,1,120);// 地面
+  box(0x6e6a64,L/2-1,-.4,0,L+2,.6,W+4);// 線路の床（バラスト）
+  box(floorC,-9,-.4,0,18,1.4,W+10);// コンコースの床
+  for(let k=0;k<isl;k++){const zi=z0+TW+IW/2+k*unit;
+    box(floorC,L/2,0,zi,L,1,IW);// ホーム
+    for(const e of [-1,1])box(0xffcf3a,L/2,1,zi+e*(IW/2-.25),L,.02,.18);// 点字ブロック
+    // 屋根の柱とベンチ・時刻表
+    for(let x=4;x<L;x+=8){if(P.roof!=='dome')add(CYL,0x7b8794,x,1,zi,.25,6,.25);box(0x5a7da0,x+2,1,zi,1.6,.5,.5)}
+    if(P.roof!=='dome'){box(0xf2f4f6,L/2,7,zi,L,.25,IW+3.6);box(P.col,L/2,7.25,zi,L,.12,.5)}
+    sign(`${k*2+1}・${k*2+2}番線`,6,4.6,zi,.9,'#2a2f36','#fff');
+    for(const e of [-1,1]){const zr=zi+e*(IW/2+TW/2);for(const o of [-.75,.75])box(0x9aa1a8,L/2-1,.2,zr+o,L+2,.18,.14,{metalness:.6,roughness:.35});box(0x6b4a33,-.6,.2,zr,.6,1,TW-.8)}// レールと車止め
+  }
+  // ドームの屋根（ガラス）
+  if(P.roof==='dome'){const gm=new THREE.MeshStandardMaterial({color:0xcfe9f7,transparent:true,opacity:.28,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false});
+    const v=new THREE.Mesh(new THREE.CylinderGeometry(W/2+2,W/2+2,L,40,1,true,0,Math.PI),gm);v.rotation.set(0,0,Math.PI/2);v.position.set(L/2,4,0);sc.add(v);
+    for(let x=0;x<=L;x+=L/8){const rg=new THREE.CylinderGeometry(W/2+2.05,W/2+2.05,.35,40,1,true,0,Math.PI);const rib=new THREE.Mesh(rg,M(0x4a5560,{metalness:.5,roughness:.4,side:THREE.DoubleSide}));rib.rotation.set(0,0,Math.PI/2);rib.position.set(x,4,0);sc.add(rib)}
+    for(const e of [-1,1]){box(0x8a8f96,L/2,0,e*(W/2+2),L,4,.6)}
+    // 駅ビル（コンコースの奥）
+    box(0xe6e1d6,-17,0,0,6,16,W+10);box(P.col,-14.1,10,0,.3,1.2,W+10);for(let y=3;y<15;y+=3)box(0x9cc7e0,-13.95,y,0,.1,1.4,W+8,{roughness:.1,metalness:.3});
+    box(0xe6e1d6,-17,16,0,4,6,4);box(0xffffff,-14.95,19,0,.1,2.4,2.4);add(CYL,0x2b2f36,-14.9,19,0,.1,.12,1.1).rotation.z=Math.PI/2;
+  }
+  if(under){box(0x39414c,L/2-6,8.5,0,L+30,.6,W+12);for(const e of [-1,1])box(0xdfe5ea,L/2-6,0,e*(W/2+1.5),L+30,8.5,.4);for(let x=-14;x<L;x+=6)box(0xfff7d8,x,8.2,0,2.4,.15,W*.8,{emissive:0xfff2c8,emissiveIntensity:1.2})}
+  // コンコース：改札・お店・きっぷうりば
+  const gx=-2.2;for(let z=-W/2-3;z<=W/2+3;z+=1.6){box(0xdfe3e7,gx,1,z,1.4,1.1,.35);box(0x2f9e6a,gx+.72,2.05,z,.05,.06,.3,{emissive:0x2fe08a,emissiveIntensity:1})}
+  sign('改札',gx,4.2,-W/2+1,1.1,'#2f6fd0');sign('のりば →',gx+3,3.4,W/2-1,.8,'#2a2f36');
+  const brd=box(0x101418,gx-.4,4.6,0,.2,2.2,4.4);const bm=new THREE.Mesh(new THREE.BoxGeometry(.05,2,4.2),new THREE.MeshBasicMaterial({map:boardTex([`10:15 普通　1番線`,`10:20 快速　2番線`,P.shin||P.big?`10:24 新幹線 ${isl*2}番線`:`10:28 普通　1番線`]),toneMapped:false}));bm.position.set(gx-.28,5.7,0);sc.add(bm);
+  const shops=[['コンビニ','#2f9e6a'],['カフェ','#8a5a3c'],['駅弁','#c45a3c'],['きっぷうりば','#2f6fd0'],['おみやげ','#e0a92e'],['パン屋','#d9822b']].slice(0,P.big?6:3);
+  const sw=(W+8)/shops.length;shops.forEach(([n,c],i)=>{const z=-W/2-4+sw*(i+.5);box(0xf4efe6,-12,1,z,3,3.2,sw-.6);box(c,-10.4,3.6,z,.3,.6,sw-.4);box(0x9cd0ea,-10.45,1.3,z,.1,2,sw-1.4,{roughness:.1,metalness:.2});sign(n,-9.8,5,z,.75,c)});
+  // 電車
+  const trains=[],nT=isl*2,cl=P.shin?5.2:4.6;
+  for(let k=0;k<nT;k++){const zi=z0+TW+IW/2+Math.floor(k/2)*unit,zr=zi+(k%2?1:-1)*(IW/2+TW/2),g=new THREE.Object3D();sc.add(g);
+    const body=P.shin?0xf7f8fa:[0xd8dde2,0xe8ecef,0xc9d1d8][k%3],stripe=P.shin?0x2f6fd0:[0x3fa37a,0xe4573d,0xf0a030][k%3];
+    for(let j=0;j<P.car;j++){const x=j*(cl+.3);box(body,x,0,0,cl,2.9,2.7,{roughness:.35,metalness:.35},g).position.y=.2;box(0x1d2630,x,1.6,0,cl-.4,.8,2.74,{roughness:.1,metalness:.6},g);box(stripe,x,1.05,0,cl,.25,2.76,{},g);
+      if(P.shin&&j===0){const n=add(new THREE.ConeGeometry(1.4,3.4,4),body,x-cl/2-1.5,1.6,0,1,1,1,{roughness:.3,metalness:.3},g);n.rotation.z=Math.PI/2;n.rotation.x=Math.PI/4;n.scale.set(1,1,.95)}}
+    g.position.set(0,.2,zr);trains.push({g,len:P.car*(cl+.3),ph:k*7.3,zr})}
+  // 人
+  const people=[],skin=0xf2d2b6,cloth=[0xe4573d,0x3f7fc4,0x4f9d5d,0xffcf3a,0x2b2f36,0xf7f7f7,0x9b59b6,0xff8fb1];
+  const platZ=k=>{const zi=z0+TW+IW/2+(k%isl)*unit;return zi};
+  for(let n=0;n<(P.big?70:36);n++){const g=new THREE.Object3D();g.scale.setScalar(1.25);add(CYL,cloth[n%8],0,0,0,.6,1.15,.45,{},g);add(BALL,skin,0,1.45,0,.42,.42,.42,{},g);add(CYL,0x2b2f36,0,0,0,.5,.55,.38,{},g);sc.add(g);
+    const zi=platZ(n),sh=-W/2-4+((n*1.7)%(W+8)),pts=[[-9,sh],[gx-1,zi*.6+sh*.4],[gx+1,zi*.6+sh*.4],[1.5,zi],[4+((n*3.1)%(L-10)),zi+((n%3)-1)*.6]];
+    people.push({g,pts,u:(n*.37)%1*2,sp:.05+((n*13)%7)*.008,wait:0})}
+  // カメラ
+  const cam=new THREE.PerspectiveCamera(38,1,.1,400);let yaw=.62,pit=.5,dist=P.big?50:40,dist0=dist*1.8,tgt=new THREE.Vector3(P.big?4:3,1,0),auto=true,last=performance.now(),T0=last;
+  const place=()=>{dist0+=(dist-dist0)*.06;const d=dist0;cam.position.set(tgt.x+Math.cos(yaw)*Math.cos(pit)*d,tgt.y+Math.sin(pit)*d,tgt.z+Math.sin(yaw)*Math.cos(pit)*d);cam.lookAt(tgt)};
+  const size=()=>{const w=cvs.clientWidth,h=cvs.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?52:38;cam.updateProjectionMatrix()};
+  const pts={};let pd=0;
+  cvs.addEventListener('pointerdown',e=>{pts[e.pointerId]={x:e.clientX,y:e.clientY};cvs.setPointerCapture(e.pointerId);auto=false});
+  cvs.addEventListener('pointermove',e=>{const p=pts[e.pointerId];if(!p)return;const ids=Object.keys(pts);if(ids.length===1){yaw+=(e.clientX-p.x)*.008;pit=Math.max(.12,Math.min(1.35,pit+(e.clientY-p.y)*.006))}else if(ids.length===2){const o=pts[ids[0]===String(e.pointerId)?ids[1]:ids[0]],d=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(pd){dist=Math.max(14,Math.min(110,dist*pd/d));dist0=dist}pd=d}p.x=e.clientX;p.y=e.clientY});
+  const up=e=>{delete pts[e.pointerId];pd=0};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+  cvs.addEventListener('wheel',e=>{e.preventDefault();dist=dist0=Math.max(14,Math.min(110,dist*(1+e.deltaY*.001)));auto=false},{passive:false});
+  const cap=ov.querySelector('.icap'),caps=[`改札を通って、${isl*2}本の線路のホームへ`,P.big?'大きなガラスの屋根の下に電車が並びます':under?'地下のホームに電車がやってきます':'ホームに電車がやってきます',`お店：${shops.map(s=>s[0]).join('・')}`];
+  const loop=now=>{if(!insideV)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const tt=(now-T0)/1000;if(auto)yaw+=dt*.12;
+    for(const tr of trains){const c=(tt+tr.ph)%24;const st=cl/2+(P.shin?3.4:.4);let x;if(c<6)x=L+8-(1-Math.pow(1-c/6,2))*(L+8-st);else if(c<14)x=st;else x=st+Math.pow((c-14)/10,2)*(L+tr.len+20);tr.g.position.x=x;tr.g.visible=x<L+30}
+    for(const p of people){if(p.wait>0){p.wait-=dt;continue}p.u+=p.sp*dt*6;const n=p.pts.length-1,cyc=((p.u%(2*n))+2*n)%(2*n),fw=cyc<n,s=fw?cyc:2*n-cyc,i=Math.min(n-1,Math.floor(s)),f=s-i,a=p.pts[i],b=p.pts[i+1];p.g.position.set(a[0]+(b[0]-a[0])*f,0,a[1]+(b[1]-a[1])*f);p.g.rotation.y=Math.atan2(-(b[1]-a[1])*(fw?1:-1),(b[0]-a[0])*(fw?1:-1));p.g.position.y=1+Math.abs(Math.sin(p.u*9))*.08;if(i===n-1&&f>.98&&fw)p.wait=2+(p.sp*100%3)}
+    cap.textContent=caps[Math.floor(tt/4)%caps.length];
+    place();r.render(sc,cam);insideV.raf=requestAnimationFrame(loop)};
+  insideV={ov,r,raf:0,size};size();addEventListener('resize',size);ov.querySelector('[data-i="x"]').onclick=closeInside;insideV.raf=requestAnimationFrame(loop)}
+function closeInside(){if(!insideV)return;cancelAnimationFrame(insideV.raf);removeEventListener('resize',insideV.size);insideV.r.dispose();insideV.r.forceContextLoss?.();insideV.ov.remove();insideV=null}
 function info(x,y){sel={x,y};pend=null;const i=y*N+x,c=G[i],h=cor(x,y),ha=(h[0]+h[1]+h[2]+h[3])/4,z=ZONE.has(c.t),ow=owned(x,y);
   let t=c.br?'橋':c.t==='grass'&&RL[i]===5?'高速道路':c.t==='grass'&&RL[i]?RN[RL[i]]+'の線路':c.av?'大通り':c.t==='tree'?(ha>=5.5?'針葉樹林':'林'):z&&c.sub?SUBN[c.sub]:c.t==='ind'&&c.lv===4?'ハイテク工業':K[c.t].n;if(z)t+=c.lv?`（レベル${c.lv}）`:'（空き区画）';
   const row=(a,b,ng)=>`<dt>${a}</dt><dd class="${ng?'ng':''}">${b}</dd>`;
@@ -1277,12 +1356,13 @@ function info(x,y){sel={x,y};pend=null;const i=y*N+x,c=G[i],h=cor(x,y),ha=(h[0]+
   else{if(c.t==='road')kv+=row('交通量',`${Math.round(TR[i]*100)}%`,TR[i]>1);else if(c.t!=='water')kv+=row('公害',polW(P[i]),P[i]>=2);
     if(K[c.t].up)kv+=row('維持費',`月${yen(c.av?12:K[c.t].up)}`);body=`<p>${desc(c)}</p>`}
   const btn=ow&&((c.t!=='grass'&&c.t!=='water')||RL[i])?`<button data-a="demolish">${c.bs?'バス停を撤去（¥50）':(c.t==='grass'||c.t==='water')?'線路を撤去（¥50）':'撤去する（¥50）'}</button>`:'';
-  sheet(`<h3>${t}</h3><dl class="kv">${kv}</dl>${body}<div class="btns">${btn}<button data-a="close">閉じる</button></div>`)}
+  const inb=INSIDE[c.t]?`<button class="pri" data-a="inside">駅の中を見る</button>`:'';
+  sheet(`<h3>${t}</h3><dl class="kv">${kv}</dl>${body}<div class="btns">${inb}${btn}<button data-a="close">閉じる</button></div>`)}
 function help(){sheet(`<h3>遊び方</h3><ol>
 <li><b>区画</b>：道路に接するように住宅・商業・工業地を指定。電気と道路があると建物が育ち、水道があるとさらに大きく育ちます。指を滑らせると続けて置けます。</li>
 <li><b>道路</b>：曲がり角は自動でカーブになり、斜めになぞると斜めの道路になります。</li>
 <li><b>交通</b>：交通量が増えると渋滞して街が育ちにくくなります。大通り・バス停・駅で解消。港と空港は需要と収入を増やします。</li>
-<li><b>鉄道</b>：線路（陸上・高架・地下鉄・新幹線）を引いてから、線路の上（まっすぐで平らな所）かとなりに駅を建てます。線路がほかの駅か地図の端（となりの街）につながると運行します。高架は道路や川の上も通せます。バス停は大通りなら道路の上に置け、普通の道路ではとなりの空き地が必要です。</li>
+<li><b>鉄道</b>：線路（陸上・高架・地下鉄・新幹線）を引いてから、線路の上（まっすぐで平らな所）かとなりに駅を建てます。線路がほかの駅か地図の端（となりの街）につながると運行します。高架は道路や川の上も通せます。駅をタップして「駅の中を見る」を押すと、改札やホームの様子が見られます。バス停は大通りなら道路の上に置け、普通の道路ではとなりの空き地が必要です。</li>
 <li><b>住宅の種類</b>：「高級住宅街」は人数が少ないかわりに税収が3倍。住みやすい場所でないと育ちません。「団地」は人数が多く、住みやすさが低くても育ちますが、税収は少なめです。</li>
 <li><b>高速道路と路面電車</b>：高速道路は高架で道路や川をまたげます。インターチェンジでつなぎ、地図の端まで延ばすと車が走り、渋滞が減って工業が伸びます。路面電車は道路の上に線路を引き、電停を2つ以上つなぐと走ります。</li>
 <li><b>公園</b>：広場・児童公園・ドッグラン・運動公園・日本庭園・植物園・中央公園。大きい公園ほど広い範囲を住みやすくします。</li>
@@ -1339,6 +1419,7 @@ $('sheet').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(
   else if(k.startsWith('pol-')){const id=k.slice(4);pol[id]=!pol[id];calc();checkMis();hud();policySheet()}
   else if(k.startsWith('fest-')){const big=k==='fest-2';if(fest)return;if(!pay(big?5000:2000))return;fest=45;festBig=big?1:0;festN++;news(big?'花火大会を開きました！ 夜空に花火が上がります':'お祭りを開きました！ 街がにぎわっています',2);calc();checkMis();hud();closeSheet()}
   else if(k==='dn'){dn=!dn;save();settingsSheet()}else if(k==='q'){quality=quality?0:1;setQuality();save();settingsSheet()}else if(k==='snd'){snd=!snd;save();settingsSheet();sfx('place')}
+  else if(k==='inside'&&sel){const c=G[sel.y*N+sel.x];closeSheet();openInside(c.t)}
   else if(k==='demolish'&&sel){snap();demolish(sel.x,sel.y);if(!acted)undoS.pop();updUndo();closeSheet()}
   else if(k==='buy'&&pend){const p=landPrice();if(pay(p)){const before=TOOLS.filter(t=>t.needL&&locked(t));own[pend.by*NB+pend.bx]=1;bought++;news(`新しい土地を購入しました（${sb?'無料':yen(p)}）`,2);const un=before.filter(t=>!locked(t));if(un.length)news(`${un.map(t=>t.n).join('・')}が建てられるようになりました`,2);renderTools();clearUndo();closeSheet();changed();checkMis();save()}}
   else if(k==='forgive'){negM=0;closeSheet();setSpeed(1)}
@@ -1417,7 +1498,7 @@ function load(k=KEY){try{let s=JSON.parse(localStorage.getItem(k)||'null');if(!s
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 /* タイトル・セーブ */
-const APPV='1.5.3',CHANGES=[['1.5.3','「穀物倉庫」を追加：まわりの畑の収穫が1.5倍。ときどき人が落ちて消防士が救助（TikTokのコメントから）'],['1.5.2','「畑」を追加：季節で作物が育ち、秋に収穫の収入が入る（TikTokのコメントから）'],['1.5.1','線路のズレを修正：高架の段差をなくし、駅をまっすぐな線路の上に建てられるように'],['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
+const APPV='1.5.4',CHANGES=[['1.5.4','「大きい駅」と「駅の中」：ターミナル駅を大きく（時計台つきの駅ビル・ガラスの屋根）。駅をタップして「駅の中を見る」で、改札・お店・ホーム・電車・人の動く内装が見られます（TikTokのコメントから）'],['1.5.3','「穀物倉庫」を追加：まわりの畑の収穫が1.5倍。ときどき人が落ちて消防士が救助（TikTokのコメントから）'],['1.5.2','「畑」を追加：季節で作物が育ち、秋に収穫の収入が入る（TikTokのコメントから）'],['1.5.1','線路のズレを修正：高架の段差をなくし、駅をまっすぐな線路の上に建てられるように'],['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
 const seenV=()=>{try{return localStorage.getItem('machi-ver')===APPV}catch(e){return true}};
 const SLOTS=['machi-s1','machi-s2','machi-s3'];let titleOn=false,tView='main',delAsk=-1;
 function meta(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');if(!s||!Array.isArray(s.V))return null;const d=+s.d||0;
