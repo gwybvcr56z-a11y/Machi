@@ -692,7 +692,7 @@ function nextRoad(i,prev){const x=i%N,y=i/N|0,o=[];D4.forEach(d=>{if(isRoad(x+d[
 function updCars(dt){const roads=st.roads||[],load=st.load||0;
   const want=Math.min(110,Math.round(load*2.2)+(roads.length>3?2:0),Math.floor(roads.length*.8));
   while(cars.length<want){const b=roads[Math.random()*roads.length|0],a=nextRoad(b,-1);cars.push({a,b,c:nextRoad(b,a),u:Math.random(),col:CARC[Math.random()*5|0]})}
-  if(cars.length>want)cars.length=Math.max(0,want);cars=cars.filter(c=>G[c.a].t==='road'&&G[c.b].t==='road'&&G[c.c].t==='road');
+  if(cars.length>want){const w=c=>G[c.c]&&G[c.c].xing&&XCT[c.c]>0,keep=cars.filter(w);cars=keep.concat(cars.filter(c=>!w(c))).slice(0,Math.max(keep.length,want))}cars=cars.filter(c=>G[c.a].t==='road'&&G[c.b].t==='road'&&G[c.c].t==='road');
   const q=new Map();for(const c of cars)if(G[c.c].xing&&XCT[c.c]>0&&c.c!==c.b){const k=c.b*4096+c.c;(q.get(k)||q.set(k,[]).get(k)).push(c)}
   for(const l of q.values()){l.sort((a,b)=>b.u-a.u);l.forEach((c,r)=>{c.lim=Math.max(.04,.7-r*.34)})}
   for(const c of cars){const lim=G[c.c].xing&&XCT[c.c]>0&&c.c!==c.b?c.lim:2;delete c.lim;if(c.u>=lim){c.u=Math.min(c.u,Math.max(lim,c.u));continue}c.u=Math.min(lim,c.u+dt*.0011/(1+Math.min(2,TR[c.b])));if(c.u>=1){c.u-=1;const nx=nextRoad(c.c,c.b);c.a=c.b;c.b=c.c;c.c=nx}}}
@@ -1127,9 +1127,9 @@ function render(now){const dt=Math.min(.1,(now-(lastR||now))/1000);lastR=now;
    trainIM.count=ti;trainIM.instanceMatrix.needsUpdate=true;if(trainIM.instanceColor)trainIM.instanceColor.needsUpdate=true}
   // 踏切：電車が近づくと赤ランプが交互に点滅し、遮断機が下りる
   if(xingIM){let xi=0,li2=0;const dtf=Math.min(50,now-(xingIM.userData.t||now));xingIM.userData.t=now;
-    for(const o of XINFO){const cl=XCT[o.i]>0,tg=cl?0:1.45,i=o.i;XANG[i]+=Math.sign(tg-XANG[i])*Math.min(Math.abs(tg-XANG[i]),dtf*.0032);const th=XANG[i],L=.42,cx=o.px,cz=o.pz,y0=o.pb+.17;
+    for(const o of XINFO){const cl=XCT[o.i]>0,tg=cl?0:1.45,i=o.i;XANG[i]+=Math.sign(tg-XANG[i])*Math.min(Math.abs(tg-XANG[i]),dtf*.0032);const th=XANG[i],L=.46,cx=o.px,cz=o.pz,y0=o.pb+.17;
       const dx=o.ax?o.sg:0,dz=o.ax?0:o.sg,c=Math.cos(th),sn=Math.sin(th);
-      for(let st=0;st<5&&xi<250;st++){const a=st*L/5,b=a+L/5,m=(a+b)/2;dummy.position.set(cx+dx*m*c,y0+m*sn-.012,cz+dz*m*c);dummy.rotation.set(o.ax?0:-o.sg*th,0,o.ax?o.sg*th:0);dummy.scale.set(o.ax?L/5:.025,.025,o.ax?.025:L/5);dummy.updateMatrix();xingIM.setMatrixAt(xi,dummy.matrix);xingIM.setColorAt(xi++,tmpC.set(st%2?'#2b2b2b':'#f2c230'))}
+      for(let st=0;st<5&&xi<250;st++){const a=st*L/5,b=a+L/5,m=(a+b)/2;dummy.position.set(cx+dx*m*c,y0+m*sn-.012,cz+dz*m*c);dummy.rotation.set(o.ax?0:-o.sg*th,0,o.ax?o.sg*th:0);dummy.scale.set(o.ax?L/5:.045,.045,o.ax?.045:L/5);dummy.updateMatrix();xingIM.setMatrixAt(xi,dummy.matrix);xingIM.setColorAt(xi++,tmpC.set(st%2?'#2b2b2b':'#f2c230'))}
       const on=cl&&((now/380|0)%2),off='#4a1612',ofx=o.ax?[.035,0]:[0,.035];
       for(const [k,sgn] of [[0,-1],[1,1]]){if(li2>=250)break;dummy.position.set(cx+ofx[0]*sgn,o.pb+.205,cz+ofx[1]*sgn);dummy.rotation.set(0,0,0);dummy.scale.set(o.ax?.045:.05,.045,o.ax?.05:.045);dummy.updateMatrix();xingLIM.setMatrixAt(li2,dummy.matrix);xingLIM.setColorAt(li2++,tmpC.set(cl&&(on===k)?'#ff2a1a':off))}}
     xingIM.count=xi;xingLIM.count=li2;xingIM.instanceMatrix.needsUpdate=xingLIM.instanceMatrix.needsUpdate=true;if(xingIM.instanceColor)xingIM.instanceColor.needsUpdate=true;if(xingLIM.instanceColor)xingLIM.instanceColor.needsUpdate=true}
