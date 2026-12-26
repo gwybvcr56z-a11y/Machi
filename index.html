@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid 
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #inside{position:fixed;inset:0;z-index:100;background:#0e1620;display:flex;flex-direction:column}#inside canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}#inside .ibar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:rgba(255,255,255,.96)}#inside .ibar b{font-size:18px;font-weight:800}#inside .ibar span{flex:1;font-size:12px;color:#667}#inside .ibar button{border:0;background:#e8edf2;width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer}#inside .icap{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:rgba(18,28,40,.86);color:#fff;padding:8px 16px;border-radius:16px;font-size:15px;font-weight:700;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
-</style></head><body><div id="app">
+#inside .rctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 72px);display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px;pointer-events:none}#inside .rctl button{pointer-events:auto;border:0;border-radius:50%;width:88px;height:88px;font-size:34px;font-weight:800;background:rgba(255,255,255,.88);color:#1b2a3a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}#inside .rctl button[data-k="B"]{border-radius:44px;width:118px;height:64px;font-size:18px;background:rgba(224,69,58,.92);color:#fff}#inside .rctl button.on{transform:scale(.93);filter:brightness(.82)}#inside .rcd{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:88px;font-weight:900;color:#fff;text-shadow:0 5px 0 #1b2a3a,0 0 20px rgba(0,0,0,.45);pointer-events:none}#inside .rres{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(255,255,255,.97);border-radius:20px;padding:22px 20px 16px;text-align:center;min-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.3)}#inside .rres b{display:block;font-size:34px;font-weight:900;margin-bottom:4px}#inside .rres p{margin:4px 0 16px;font-size:16px;color:#445}#inside .rres button{border:0;border-radius:12px;height:46px;padding:0 18px;font-size:16px;font-weight:800;margin:0 4px;background:#e8edf2;color:#1b2a3a}#inside .rres button.pri{background:#ff6b4a;color:#fff}</style></head><body><div id="app">
 
 <style>
 .top{padding:8px 12px;display:grid;gap:6px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -243,7 +243,7 @@ const K={
   onsen:{n:'温泉旅館',up:120,slope:1,r:5,jobs:15,tour:500,d:'斜面にしか建てられません。観光で月¥500、半径5マスの住みやすさが上がります。'},
   ski:{n:'スキー場',up:200,slope:1,minH:5,jobs:20,tour:250,d:'標高50m以上の斜面専用。冬（12〜2月）は観光で月¥1,200、それ以外は月¥250。'},
   tenbo:{n:'展望台',up:60,slope:1,minH:4,r:6,tour:300,d:'標高40m以上の斜面専用。観光で月¥300、半径6マスの住みやすさが上がります。'},
-  circuit:{n:'サーキット',up:200,jobs:30,tour:900,d:'レースカーがコースを周回するサーキット。観光で月¥900、30人の雇用を生みます。タップして「レースを見る」で迫力のレースを観戦できます。ときどきグランプリが開かれ、観客が集まって大きな収入に。'},
+  circuit:{n:'サーキット',up:200,jobs:30,tour:900,d:'レースカーがコースを周回するサーキット。観光で月¥900、30人の雇用を生みます。タップして「レースを見る」で迫力のレースを観戦できます。ときどきグランプリが開かれ、観客が集まって大きな収入に。月日がたつとレベルが上がり、オーバル→テクニカル→立体交差のある国際サーキットへと大きくなります。'},
   golf:{n:'ゴルフ場',up:150,jobs:10,tour:500,d:'観光で月¥500。土地を6区画持つと解放。'},
   amuse:{n:'遊園地',up:300,r:7,jobs:30,tour:800,d:'観光で月¥800、半径7マスの住みやすさが大きく上がります。土地を7区画持つと解放。'},
   zoo:{n:'動物園',up:250,r:6,jobs:20,tour:600,d:'観光で月¥600、半径6マスの住みやすさが上がります。土地を8区画持つと解放。'},
@@ -631,7 +631,7 @@ function tick(){day++;mon=monthOf(day);const now=performance.now();if(rain>0)rai
 const nearSilo=i=>{const x=i%N,y=i/N|0;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N&&G[Y*N+X].t==='silo'&&!G[Y*N+X].f)return true}return false};
 function budget(){const rI=(st.rt||0)*tax.r*.45,cI=st.cj*tax.c*.55,iI=st.ij*tax.i*.55;let tour=0,trade=0,farm=0,road=0,pub=0,util=0;
   const win=mon===12||mon<=2;G.forEach((c,i)=>{road+=RUP[RL[i]];if(c.f)return;const k=K[c.t];if(c.t==='road'){road+=c.av?12:5;if(c.bs)pub+=30}else if(c.t==='rail'){}else if(k.up){if(UTIL.has(c.t))util+=k.up;else pub+=k.up}
-    if(c.t==='com'&&c.sub==='e')tour+=c.lv*60;if(k.tour&&(!STN[c.t]||ACT[i]))tour+=c.t==='ski'&&win?1200:k.tour;if(c.t==='port')trade+=500;if(c.t==='ind'&&c.sub==='f'&&c.lv&&(mon===9||mon===10))farm+=c.lv*120*(nearSilo(i)?1.5:1)});
+    if(c.t==='com'&&c.sub==='e')tour+=c.lv*60;if(k.tour&&(!STN[c.t]||ACT[i]))tour+=c.t==='ski'&&win?1200:c.t==='circuit'?Math.round(k.tour*[1,1,1.6,2.4][circLv(c)]):k.tour;if(c.t==='port')trade+=500;if(c.t==='ind'&&c.sub==='f'&&c.lv&&(mon===9||mon===10))farm+=c.lv*120*(nearSilo(i)?1.5:1)});
   if(pol.tour)tour*=1.5;if(fest)tour+=200;
   const polC=POL.reduce((s,p)=>s+(pol[p.id]?p.c:0),0),loan=loans.reduce((s,l)=>s+l.pay,0);
   return{rI,cI,iI,tour,trade,farm,road,pub,util,polC,loan,inc:rI+cI+iI+tour+trade+farm,exp:road+pub+util+polC+loan}}
@@ -640,7 +640,7 @@ function monthly(){const b=budget(),net=b.inc-b.exp,m=monthOf(day-1);if(!sb)mone
   okM=net>=0?okM+1:0;negM=money<0&&!sb?negM+1:0;
   approval();
   hist.p.push(st.pop);hist.m.push(Math.round(money));hist.a.push(appr);for(const k in hist)if(hist[k].length>120)hist[k].shift();
-  msg(`${m}月の収支 ${net>=0?'+':''}${yen(net)}（収入 ${yen(b.inc)}・支出 ${yen(b.exp)}）`);if(net>0)sfx('coin');if(b.farm>0)news(`🌾 収穫の秋！ 畑の収穫で${yen(b.farm)}の収入がありました`+(cnt('silo')?'（穀物倉庫で1.5倍）':''));if(!resc&&cnt('silo')&&Math.random()<.2)siloEv();if(cnt('circuit')&&Math.random()<.2)gpEv();
+  msg(`${m}月の収支 ${net>=0?'+':''}${yen(net)}（収入 ${yen(b.inc)}・支出 ${yen(b.exp)}）`);if(net>0)sfx('coin');if(b.farm>0)news(`🌾 収穫の秋！ 畑の収穫で${yen(b.farm)}の収入がありました`+(cnt('silo')?'（穀物倉庫で1.5倍）':''));if(!resc&&cnt('silo')&&Math.random()<.2)siloEv();if(cnt('circuit')&&Math.random()<.2)gpEv();G.forEach(c=>{if(c.t!=='circuit')return;c.cm=(c.cm||0)+1;const nl=c.cm>=18&&st.pop>=1000?3:c.cm>=6?2:1;if(nl>circLv(c)){c.lv=nl;c.g=performance.now();D.bld=1;news(`🏁 サーキットがレベル${nl}に！「${CIRC[nl].n}」になりました`,2)}});
   if(polLeft>=3)news(`公害・病気で住民が引っ越しています（${polLeft}件）`);polLeft=0;
   G.forEach(c=>{delete c.gb});if(st.gar>1){const z=[];G.forEach((c,i)=>{if(ZONE.has(c.t)&&c.lv)z.push(c)});for(let k=0;k<Math.min(14,Math.ceil((st.gar-1)*20));k++)if(z.length)z[Math.random()*z.length|0].gb=1;if(Math.random()<.5)news('ごみの回収が追いつきません！ ごみ処理施設を増やしましょう')}
   crimeEv=0;if(st.crime>.35&&st.pop>80&&Math.random()<.35){crimeEv=1;news(['空き巣が多発しています。警察署を増やしましょう','ひったくり事件が相次いでいます','夜の繁華街で事件が増えています'][Math.random()*3|0])}
@@ -1042,7 +1042,15 @@ function partsFor(c,cx,b,cz,k,s){const t=c.t,L=c.lv,a=(kind,u,v,z,sx,hh,sz,col,r
     case 'onsen':a('wbox',-.08,-.08,0,.62,PX(14),.48,'#a0764b');a('roof',-.08,-.08,PX(14),.7,PX(10),.56,'#3b3f45');a('wbox',.26,.26,0,.3,PX(8),.28,'#b88a5a');a('roof',.26,.26,PX(8),.36,PX(6),.34,'#3b3f45');a('cyl',-.24,.28,.01,.32,.012,.22,'#7fd0e0');for(const [u,v] of [[-.42,.2],[-.08,.34],[-.3,.42]])a('ball',u,v,0,.08,.06,.08,'#8d8a84');smokeSrc.push([cx-.24,b+.1,cz+.28,0]);top=PX(24);break;
     case 'ski':a('wbox',.28,.28,0,.3,PX(9),.26,'#a0764b');a('roof',.28,.28,PX(9),.36,PX(7),.32,'#c0392b');for(const [u,v] of [[-.32,-.32],[.04,.04]])a('cyl',u,v,0,.022,PX(22),.022,'#55606b');A3('box',cx-.14,b+PX(22)*k,cz-.14,.012,.012,.52,'#2b3036',0,Math.PI/4);for(const q of [.25,.5,.75])A3('box',cx-.32+.36*q,b+(PX(22)-.07)*k,cz-.32+.36*q,.06,.06,.04,'#e0453a',0,Math.PI/4);for(const [u,v,col] of [[-.1,.25,'#2f6fd0'],[.2,-.15,'#e0453a']])a('ball',u,v,0,.05,.07,.05,col);top=PX(26);break;
     case 'tenbo':a('cyl',0,0,0,.12,PX(40),.12,'#9aa3ab');a('cyl',0,0,PX(40),.44,PX(6),.44,'#cfe3ef');a('box',0,0,PX(46),.48,.02,.48,'#55606b');a('cone',0,0,PX(46),.3,PX(8),.3,'#55606b');top=PX(56);break;
-    case 'circuit':{f(0,0,0,.96,.012,.96,'#6fbf55');a('cyl',0,0,.004,.92,.014,.66,'#3d4147');a('cyl',0,0,.01,.6,.014,.36,'#78c25d');for(let q=0;q<8;q++)a('box',(q%2)*.026-.013,.19+(q>>1)*.033+.0165,.018,.026,.003,.033,((q%2)^(q>>1))&1?'#1b1b1b':'#f4f4f4');a('box',0,.42,0,.56,PX(7),.08,'#cfd5db');a('box',0,.45,PX(7),.6,PX(1),.11,'#e0453a');a('wbox',-.06,0,.012,.26,PX(5),.08,'#f1f3f5');a('cyl',.14,0,.012,.05,PX(10),.05,'#e9edf0');a('box',.14,0,PX(10),.08,PX(3),.08,'#2f6fd0');for(const [u,v] of [[.44,.44],[-.44,.44],[.44,-.44],[-.44,-.44]]){a('cyl',u,v,0,.012,PX(11),.012,'#8d939a');a('box',u,v,PX(11),.05,PX(1.5),.02,'#fff7d8')}raceHubs.push([cx,b+.026*k,cz,s]);top=PX(17);break}
+    case 'circuit':{const L=circLv(c),TK=circTrack(L),TT=TK.T,NN=TK.NP,q=TK.msc,F=TK.fr,P=(x,z)=>[(x-TK.mx)*q,(z-TK.mz)*q],Fp=(lx,lz)=>P(...F.L(lx,lz));f(0,0,0,.96,.012,.96,'#6fbf55');
+      for(let j=0;j<NN;j+=2){const A=TT[j],B=TT[(j+2)%NN],[u,v]=P((A.x+B.x)/2,(A.z+B.z)/2),dx=B.x-A.x,dz=B.z-A.z,yb=(A.y+B.y)/2*q*3,ry=Math.atan2(-dz,dx),ln=Math.hypot(dx,dz)*q+.006;
+        if(yb>.003)A3('box',cx+u,b,cz+v,ln,(.012+yb)*k,.072,'#b9b4ab',0,ry);A3('box',cx+u,b+(.013+yb)*k,cz+v,ln,.004,.062,'#3d4147',0,ry)}
+      {const A=TT[0],[u,v]=P(A.x,A.z);A3('box',cx+u,b+.018*k,cz+v,.022,.004,.066,'#f4f4f4',0,Math.atan2(-A.tz,A.tx))}
+      {const [u,v]=Fp(0,10);A3('box',cx+u,b,cz+v,92*q,PX(7)*k,.07,'#cfd5db',0,F.ry);A3('box',cx+u,b+PX(7)*k,cz+v,98*q,PX(1)*k,.08,'#e0453a',0,F.ry)}
+      {const [u,v]=Fp(0,-27);A3('wbox',cx+u,b+.012,cz+v,64*q,PX(4)*k,.05,'#f1f3f5',0,F.ry)}
+      {const [u,v]=Fp(40,-31);A3('cyl',cx+u,b+.012,cz+v,.045,PX(10)*k,.045,'#e9edf0');A3('box',cx+u,b+PX(10)*k,cz+v,.075,PX(3)*k,.075,'#2f6fd0',0,F.ry)}
+      for(const [u,v] of [[.45,.45],[-.45,.45],[.45,-.45],[-.45,-.45]]){a('cyl',u,v,0,.012,PX(11),.012,'#8d939a');a('box',u,v,PX(11),.05,PX(1.5),.02,'#fff7d8')}
+      raceHubs.push([cx,b+.02*k,cz,s,L]);top=PX(14);break}
     case 'golf':f(0,0,0,.94,.012,.94,'#6fcf5a');a('cyl',.12,.1,.006,.38,.008,.3,'#9be07f');a('cyl',-.18,.24,.006,.2,.008,.12,'#e8d9a8');a('cyl',.12,.1,0,.012,PX(10),.012,'#f4f4f4');a('box',.15,.1,PX(8),.06,.04,.01,'#e0453a');a('wbox',-.25,-.25,0,.34,PX(8),.3,'#f1e4cd');a('roof',-.25,-.25,PX(8),.4,PX(6),.36,'#5b7f4a');top=PX(16);break;
     case 'amuse':{f(0,0,0,.94,.012,.94,'#e9dcc4');const R2=.3,c0=PX(4)+R2+.05;a('box',-.12,0,0,.05,c0,.05,'#8d939a');for(let q=0;q<10;q++){const an=q/10*6.283;A3('ball',cx-.12+Math.cos(an)*R2,b+(c0+Math.sin(an)*R2)*k,cz,.08,.08*k,.08,['#ff6b4a','#f2b632','#3fa37a','#3d8fe0','#b05cd6'][q%5])}a('cyl',.26,.26,0,.3,PX(4),.3,'#f6ecdc');a('cone',.26,.26,PX(4),.32,PX(10),.32,'#ff6b4a');a('box',.28,-.3,0,.34,PX(7),.05,'#3d8fe0');top=c0+R2+.1;break}
     case 'zoo':f(0,0,0,.94,.012,.94,'#a8d08b');for(const [u,v,sx,sz] of [[0,-.45,.92,.02],[0,.45,.92,.02],[-.45,0,.02,.92],[.45,0,.02,.92]])a('box',u,v,0,sx,PX(4),sz,'#8a6a4a');for(const [u,v] of [[-.26,-.2],[-.08,-.2],[-.26,-.06],[-.08,-.06]])a('cyl',u,v,0,.035,PX(4),.035,'#8d939a');a('ball',-.17,-.13,PX(3),.3,.2,.2,'#9aa0a6');a('ball',-.34,-.13,PX(6),.14,.14,.14,'#9aa0a6');a('box',.22,.2,0,.12,PX(8),.18,'#e3b04b');a('box',.22,.27,PX(8),.05,PX(12),.05,'#e3b04b');a('cyl',.2,-.22,.006,.26,.01,.2,'#6fc3e6');a('cyl',-.26,.26,0,.04,PX(6),.04,'#7a5236');a('ball',-.26,.26,PX(6),.28,.26,.28,'#5aa05a');top=PX(22);break;
@@ -1175,8 +1183,9 @@ function render(now){const dt=Math.min(.1,(now-(lastR||now))/1000);lastR=now;
   let bi=0;for(const [x,y,z,s] of windHubs){for(let q=0;q<3&&bi<96;q++){const a=(RM?0:now/700)+(s%7)+q*2.094;dummy.position.set(x,y,z);dummy.rotation.set(0,0,a);dummy.scale.set(.03,.48,.015);dummy.updateMatrix();bladeIM.setMatrixAt(bi,dummy.matrix);bladeIM.setColorAt(bi++,tmpC.set('#ffffff'))}}
   bladeIM.count=bi;bladeIM.instanceMatrix.needsUpdate=true;if(bladeIM.instanceColor)bladeIM.instanceColor.needsUpdate=true;
   // サーキットのレースカー（グランプリ中は8台が速く走る）
-  {let ri=0;const gpOn=gpUntil>performance.now(),RC=['#e0453a','#2f6fd0','#f2b632','#3fa37a','#f4f4f4','#9b59b6','#ff8a2a','#2b2f36'];for(const [x,y,z,s] of raceHubs){const n=gpOn?8:4;for(let q=0;q<n&&ri<128;q++){const lo=q%2?.075:-.075,rx=.38*(1+lo),rz=.255*(1+lo),a=(RM?0:now*(gpOn?1/520:1/900)*(1+((q*5)%8)*.025))+q*6.283/n+(s%10),ca=Math.cos(a),sa=Math.sin(a),dx=-sa*rx,dz=ca*rz;
-    dummy.position.set(x+ca*rx,y,z+sa*rz);dummy.rotation.set(0,Math.atan2(dx,dz),0);dummy.scale.set(.055,.03,.11);dummy.updateMatrix();raceIM.setMatrixAt(ri,dummy.matrix);raceIM.setColorAt(ri++,tmpC.set(RC[q]))}}
+  {let ri=0;const gpOn=gpUntil>performance.now(),RC=['#e0453a','#2f6fd0','#f2b632','#3fa37a','#f4f4f4','#9b59b6','#ff8a2a','#2b2f36'];for(const [x,y,z,s,L] of raceHubs){const TK=CTR[L];if(!TK)continue;const TT=TK.T,NN=TK.NP,q=TK.msc,n=gpOn?8:4;
+    for(let j=0;j<n&&ri<128;j++){const u=(((RM?0:now*(gpOn?1/8000:1/14000)*(1+((j*5)%8)*.018))+j/n+(s%10)*.1)%1+1)%1*NN,i=Math.floor(u)%NN,f=u-Math.floor(u),A=TT[i],B=TT[(i+1)%NN],lo=j%2?.013:-.013,X=A.x+(B.x-A.x)*f,Z=A.z+(B.z-A.z)*f,Y=A.y+(B.y-A.y)*f;
+      dummy.position.set(x+(X-TK.mx)*q+A.nx*lo,y+Y*q*3,z+(Z-TK.mz)*q+A.nz*lo);dummy.rotation.set(0,Math.atan2(A.tx,A.tz),0);dummy.scale.set(.036,.022,.072);dummy.updateMatrix();raceIM.setMatrixAt(ri,dummy.matrix);raceIM.setColorAt(ri++,tmpC.set(RC[j]))}}
   raceIM.count=ri;raceIM.instanceMatrix.needsUpdate=true;if(raceIM.instanceColor)raceIM.instanceColor.needsUpdate=true}
   // 煙・炎・花火・天気
   emitT+=dt;if(!RM&&emitT>.05){const k2=emitT;emitT=0;
@@ -1482,8 +1491,33 @@ function openInside(t,cell,name){if(insideV)closeInside();const P=INSIDE[t];if(!
     place();r.render(sc,cam);insideV.raf=requestAnimationFrame(loop)};
   insideV={ov,r,raf:0,size};size();addEventListener('resize',size);ov.querySelector('[data-i="x"]').onclick=closeInside;insideV.raf=requestAnimationFrame(loop)}
 /* サーキット：レース観戦ビュー（タップして「レースを見る」） */
-function openRace(){if(insideV)closeInside();
-  const ov=document.createElement('div');ov.id='inside';ov.innerHTML=`<div class="ibar"><b>サーキット　レース観戦</b><span>ドラッグで回転・2本指で拡大</span><button data-i="x" aria-label="閉じる">✕</button></div><canvas></canvas><div class="icap"></div>`;document.body.appendChild(ov);
+/* サーキットのコース（レベルごと）。レース画面と街のミニチュアで同じ形を使う */
+const CIRC=[null,
+  {n:'オーバルコース',cp:[[-80,30],[0,34],[80,30],[104,4],[84,-28],[0,-34],[-84,-28],[-104,2]]},
+  {n:'テクニカルコース',cp:[[-95,40],[-30,43],[40,43],[88,32],[104,4],[90,-24],[60,-30],[38,-14],[16,-30],[-12,-46],[-52,-46],[-82,-30],[-104,-4],[-108,24]]},
+  {n:'国際サーキット',br:1,cp:[[70,62],[120,63],[160,60],[180,40],[180,15],[163,-5],[146,4],[128,-13],[108,-4],[88,-22],[62,-30],[30,-28],[12,-12],[0,0],[-14,14],[-40,40],[-72,56],[-100,48],[-112,22],[-98,2],[-112,-24],[-98,-52],[-68,-60],[-40,-42],[-16,-16],[16,16],[38,38],[52,50],[50,60]]}];
+const CTR={},CW=12,circLv=c=>Math.max(1,Math.min(3,c&&c.lv||1));
+function circTrack(lv){if(CTR[lv])return CTR[lv];const CP=CIRC[lv].cp,n=CP.length,raw=[];
+  const crm=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
+  for(let i=0;i<n;i++){const P=k=>CP[(k+n)%n];for(let s=0;s<40;s++){const t=s/40;raw.push([crm(P(i-1)[0],P(i)[0],P(i+1)[0],P(i+2)[0],t),crm(P(i-1)[1],P(i)[1],P(i+1)[1],P(i+2)[1],t)])}}
+  const cum=[0];for(let i=1;i<=raw.length;i++){const a=raw[i-1],b=raw[i%raw.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  const LEN=cum[raw.length],NP=Math.round(LEN/1.5),T=[],ST=LEN/NP;let sg=0;
+  for(let k=0;k<NP;k++){const d=k*ST;while(cum[sg+1]<d)sg++;const a=raw[sg],b=raw[(sg+1)%raw.length],f=(d-cum[sg])/(cum[sg+1]-cum[sg]);T.push({x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,y:0})}
+  for(let k=0;k<NP;k++){const p=T[(k-1+NP)%NP],q=T[(k+1)%NP],l=Math.hypot(q.x-p.x,q.z-p.z);T[k].tx=(q.x-p.x)/l;T[k].tz=(q.z-p.z)/l;T[k].nx=-T[k].tz;T[k].nz=T[k].tx}
+  for(let k=0;k<NP;k++){let c=0;for(let j=-3;j<=3;j++){const a=T[(k+j-1+NP*2)%NP],b=T[(k+j+NP*2)%NP];c+=Math.abs(Math.asin(Math.max(-1,Math.min(1,a.tx*b.tz-a.tz*b.tx))))}T[k].cv=c/7/ST}
+  // 立体交差：コースが交わるところで、あとから通る側を橋にする
+  let up=-1;if(CIRC[lv].br){let bd=1e9;for(let i=0;i<NP;i+=2)for(let j=i+Math.floor(NP/6);j<NP-Math.floor(NP/12);j+=2){const d=(T[i].x-T[j].x)**2+(T[i].z-T[j].z)**2;if(d<bd){bd=d;up=j}}
+    for(let k=0;k<NP;k++){let d=Math.abs(k-up);d=Math.min(d,NP-d)*ST;T[k].y=d<16?6.5:d<56?6.5*(.5+.5*Math.cos(Math.PI*(d-16)/40)):0}}
+  let mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9,sx=0,sz=0;for(const t of T){mnx=Math.min(mnx,t.x);mxx=Math.max(mxx,t.x);mnz=Math.min(mnz,t.z);mxz=Math.max(mxz,t.z);sx+=t.x;sz+=t.z}
+  // スタンドとピットの位置（ホームストレート。外側にスタンド、内側にピット）
+  const cx=sx/NP,cz=sz/NP,ks=30,S=T[ks];let o=1;if(Math.hypot(S.x+S.nx*20-cx,S.z+S.nz*20-cz)<Math.hypot(S.x-S.nx*20-cx,S.z-S.nz*20-cz))o=-1;
+  const fx=o>0?S.tx:-S.tx,fz=o>0?S.tz:-S.tz,ox=S.x+S.nx*o*(CW/2+5),oz=S.z+S.nz*o*(CW/2+5);
+  // フレーム：ローカルx＝ストレート方向、ローカルz＝外向き
+  const fr={ox,oz,ry:Math.atan2(-fz,fx),L:(lx,lz)=>[ox+fx*lx+S.nx*o*lz,oz+fz*lx+S.nz*o*lz]};
+  const msc=.84/Math.max(mxx-mnx,mxz-mnz);
+  return CTR[lv]={T,NP,LEN,ST,up,cx,cz,R:Math.max(mxx-mnx,mxz-mnz),mx:(mnx+mxx)/2,mz:(mnz+mxz)/2,msc,fr}}
+function openRace(play,lv){play=!!play;lv=Math.max(1,Math.min(3,lv||1));if(insideV)closeInside();
+  const ov=document.createElement('div');ov.id='inside';ov.innerHTML=`<div class="ibar"><b>${CIRC[lv].n}　${play?'レース':'レース観戦'}</b><span>${play?'◀ ▶ で曲がる（アクセルは自動）':'ドラッグで回転・2本指で拡大'}</span><button data-i="x" aria-label="閉じる">✕</button></div><canvas></canvas><div class="icap"></div>${play?'<div class="rcd"></div><div class="rctl"><button data-k="L" aria-label="左に曲がる">◀</button><button data-k="B">ブレーキ</button><button data-k="R" aria-label="右に曲がる">▶</button></div><div class="rres" hidden></div>':''}`;document.body.appendChild(ov);
   const cvs=ov.querySelector('canvas');let r;try{r=new THREE.WebGLRenderer({canvas:cvs,antialias:true})}catch(e){ov.remove();msg('この端末ではレースを表示できません');return}
   r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.setPixelRatio(Math.min(2,devicePixelRatio||1));
   const sc=new THREE.Scene();sc.background=new THREE.Color(0xbfe2f2);sc.fog=new THREE.Fog(sc.background,220,520);
@@ -1494,90 +1528,110 @@ function openRace(){if(insideV)closeInside();
   const add=(g,c,x,y,z,sx,sy,sz,o,par=sc)=>{const m=new THREE.Mesh(g,c.isMaterial?c:M(c,o));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=m.receiveShadow=true;par.add(m);return m};
   const box=(...a)=>add(BOX,...a);
   const rnd=k=>{const x=Math.sin(k*91.7+3.1)*43758.5;return x-Math.floor(x)};
-  box(0x8cc26a,0,-1,0,800,1,800);
-  // コース：制御点を通る閉じた曲線（ホームストレート→1コーナー→S字→ヘアピン）
-  const CP=[[-95,40],[-30,43],[40,43],[88,32],[104,4],[90,-24],[60,-30],[38,-14],[16,-30],[-12,-46],[-52,-46],[-82,-30],[-104,-4],[-108,24]],n=CP.length,raw=[];
-  const crm=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
-  for(let i=0;i<n;i++){const P=k=>CP[(k+n)%n];for(let s=0;s<40;s++){const t=s/40;raw.push([crm(P(i-1)[0],P(i)[0],P(i+1)[0],P(i+2)[0],t),crm(P(i-1)[1],P(i)[1],P(i+1)[1],P(i+2)[1],t)])}}
-  const cum=[0];for(let i=1;i<=raw.length;i++){const a=raw[i-1],b=raw[i%raw.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
-  const LEN=cum[raw.length],NP=Math.round(LEN/1.5),T=[];let sg=0;
-  for(let k=0;k<NP;k++){const d=k*LEN/NP;while(cum[sg+1]<d)sg++;const a=raw[sg],b=raw[(sg+1)%raw.length],f=(d-cum[sg])/(cum[sg+1]-cum[sg]);T.push({x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f})}
-  for(let k=0;k<NP;k++){const p=T[(k-1+NP)%NP],q=T[(k+1)%NP],l=Math.hypot(q.x-p.x,q.z-p.z);T[k].tx=(q.x-p.x)/l;T[k].tz=(q.z-p.z)/l;T[k].nx=-T[k].tz;T[k].nz=T[k].tx}
-  for(let k=0;k<NP;k++){let c=0;for(let j=-3;j<=3;j++){const a=T[(k+j-1+NP*2)%NP],b=T[(k+j+NP*2)%NP];c+=Math.abs(Math.asin(Math.max(-1,Math.min(1,a.tx*b.tz-a.tz*b.tx))))}T[k].cv=c/7/(LEN/NP)}
-  const W=12;
+  const TR=circTrack(lv),{T,NP,LEN,fr}=TR,W=CW;
+  box(0x8cc26a,TR.mx,-1,TR.mz,900,1,900);
+  sl.position.set(TR.mx-60,110,TR.mz+80);sl.target.position.set(TR.mx,0,TR.mz);sc.add(sl.target);S.left=-TR.R*.62;S.right=TR.R*.62;S.top=TR.R*.5;S.bottom=-TR.R*.5;
+  const clr=(x,z,r,skip=-1)=>{for(let k=0;k<NP;k+=2){if(skip>=0){let d=Math.abs(k-skip);if(Math.min(d,NP-d)<40)continue}if((T[k].x-x)**2+(T[k].z-z)**2<r*r)return false}return true};
   const rib=(o0,o1,y,col)=>{const pos=[],cl=[],nm=[],C=new THREE.Color();for(let k=0;k<NP;k++){const a=T[k],b=T[(k+1)%NP],[i0,i1]=[o0(k),o1(k)],[j0,j1]=[o0((k+1)%NP),o1((k+1)%NP)];
-      const v=[[a.x+a.nx*i0,a.z+a.nz*i0],[a.x+a.nx*i1,a.z+a.nz*i1],[b.x+b.nx*j0,b.z+b.nz*j0],[b.x+b.nx*j1,b.z+b.nz*j1]];C.set(col(k));
-      for(const q of [0,2,1,1,2,3]){pos.push(v[q][0],y,v[q][1]);cl.push(C.r,C.g,C.b);nm.push(0,1,0)}}
+      const v=[[a.x+a.nx*i0,a.y,a.z+a.nz*i0],[a.x+a.nx*i1,a.y,a.z+a.nz*i1],[b.x+b.nx*j0,b.y,b.z+b.nz*j0],[b.x+b.nx*j1,b.y,b.z+b.nz*j1]];C.set(col(k));
+      for(const q of [0,2,1,1,2,3]){pos.push(v[q][0],v[q][1]+y,v[q][2]);cl.push(C.r,C.g,C.b);nm.push(0,1,0)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nm,3));
-    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide}));m.receiveShadow=true;sc.add(m);return m};
-  const curvy=k=>{let c=0;for(let j=-4;j<=4;j++)c=Math.max(c,T[(k+j+NP)%NP].cv);return c>.012};
-  rib(()=>-W/2-3,()=>W/2+3,.03,()=>'#c9b98f');// ランオフ（砂）
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide}));m.receiveShadow=true;m.castShadow=true;sc.add(m);return m};
+  const curvy=k=>{let c=0;for(let j=-4;j<=4;j++)c=Math.max(c,T[(k+j+NP)%NP].cv);return c>.012},hi=k=>T[k].y>.3;
+  rib(k=>hi(k)?-W/2-1.4:-W/2-3,k=>hi(k)?W/2+1.4:W/2+3,.03,()=>'#c9b98f');// ランオフ（砂）
   rib(()=>-W/2,()=>W/2,.06,k=>k%14<1?'#3a3e44':'#3d4147');// アスファルト
-  for(const sd of [-1,1])rib(k=>sd*W/2,k=>sd*(W/2+(curvy(k)?1.6:.45)),.08,k=>curvy(k)?((k>>1)%2?'#e0453a':'#f4f4f4'):'#f4f4f4');
+  for(const sd of [-1,1])rib(k=>sd*W/2,k=>sd*(W/2+(curvy(k)&&!hi(k)?1.6:.45)),.08,k=>curvy(k)&&!hi(k)?((k>>1)%2?'#e0453a':'#f4f4f4'):'#f4f4f4');
+  // 立体交差の橋（橋げた・手すり・柱）
+  if(TR.up>=0)for(let k=0;k<NP;k++){const t=T[k];if(t.y<.3)continue;const ry=Math.atan2(-t.tz,t.tx),L=TR.ST+.15;
+    box(0xb9b4ab,t.x,t.y-1,t.z,L,1,W+3.2).rotation.y=ry;for(const o of [-1,1])box(0xe9e6df,t.x+t.nx*o*(W/2+1.5),t.y,t.z+t.nz*o*(W/2+1.5),L,1.1,.35).rotation.y=ry;
+    if(k%6===0&&t.y>2.5)for(const o of [-1,1]){const x=t.x+t.nx*o*(W/2),z=t.z+t.nz*o*(W/2);if(clr(x,z,W/2+1.5,k))add(CYL,0xa8a39a,x,0,z,1.6,t.y-1,1.6)}}
   // スタート・ゴールライン（チェッカー）とグリッド
   {const c=document.createElement('canvas');c.width=256;c.height=32;const g=c.getContext('2d');for(let x=0;x<16;x++)for(let y=0;y<2;y++){g.fillStyle=(x+y)%2?'#1b1b1b':'#ffffff';g.fillRect(x*16,y*16,16,16)}const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
     const p=T[0],m=new THREE.Mesh(new THREE.BoxGeometry(W,.05,2.2),new THREE.MeshStandardMaterial({map:tx,roughness:.7}));m.position.set(p.x,.1,p.z);m.rotation.y=Math.atan2(-p.nz,p.nx);m.receiveShadow=true;sc.add(m);
     for(let q=1;q<9;q++){const t=T[(NP-q*5)%NP];for(const o of [-1,1]){const g2=box(0xf4f4f4,t.x+t.nx*o*3,.07,t.z+t.nz*o*3,2.6,.04,.25);g2.rotation.y=Math.atan2(-t.nz,t.nx)}}}
-  // スタンド（ホームストレートの外側）と観客
-  const gx0=-62,gx1=30,gxm=(gx0+gx1)/2,gz=43+W/2+5;
-  for(let s=0;s<7;s++)box(0xc9ced4,gxm,0,gz+s*1.7+.85,gx1-gx0,(s+1)*1.15,1.7);
-  box(0xe0453a,gxm,0,gz+7*1.7+.4,gx1-gx0,9.5,.8);
-  for(let x=gx0+4;x<gx1;x+=11)add(CYL,0x8d939a,x,0,gz+12.5,.5,14,.5);
-  box(0xeef1f3,gxm,14,gz+7,gx1-gx0+6,.5,14);box(0x2f6fd0,gxm,13.6,gz+.2,gx1-gx0+6,1,.4);
+  // スタンド（ホームストレートの外側）・ピット・コントロールタワー（内側）：ローカル座標のグループ
+  const FG=new THREE.Object3D();FG.position.set(fr.ox,0,fr.oz);FG.rotation.y=fr.ry;sc.add(FG);const fb=(c,x,y,z,sx,sy,sz,o)=>add(BOX,c,x,y,z,sx,sy,sz,o,FG);
+  for(let s=0;s<7;s++)fb(0xc9ced4,0,0,s*1.7+.85,92,(s+1)*1.15,1.7);
+  fb(0xe0453a,0,0,7*1.7+.4,92,9.5,.8);for(let x=-42;x<46;x+=11)add(CYL,0x8d939a,x,0,12.5,.5,14,.5,{},FG);
+  fb(0xeef1f3,0,14,7,98,.5,14);fb(0x2f6fd0,0,13.6,.2,98,1,.4);
   {const nP=7*80,im=new THREE.InstancedMesh(BOX,M(0xffffff),nP),d=new THREE.Object3D(),C=new THREE.Color(),cols=[0xe4573d,0x3f7fc4,0x4f9d5d,0xffcf3a,0x2b2f36,0xf7f7f7,0x9b59b6,0xff8fb1];let q=0;
-    for(let s=0;s<7;s++)for(let j=0;j<80;j++){if(rnd(q+.7)<.18){q++;continue}d.position.set(gx0+1+j*(gx1-gx0-2)/80,(s+1)*1.15,gz+s*1.7+.9);d.scale.set(.7,1.1,.6);d.updateMatrix();im.setMatrixAt(q,d.matrix);im.setColorAt(q,C.set(cols[(q*7+s)%8]));q++}
-    im.count=q;im.castShadow=true;sc.add(im);ov._crowd=im}
-  {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex('まちサーキット','#1b1b1b','#ffcf3a',512,96)}));sp.position.set(gxm,19,gz+6);sp.scale.set(30,5.6,1);sc.add(sp)}
-  // ピットとコントロールタワー（内側）
-  const pz=43-W/2-9;box(0xf1f3f5,-14,0,pz,64,5,9);box(0x2f6fd0,-14,5,pz,65,.6,9.6);for(let x=-42;x<16;x+=6.4)box(0x2b2f36,x,0,pz+4.55,5,3.6,.2);
-  box(0xe9ecef,-14,0,43-W/2-3.2,76,1,.5);
-  box(0xe9edf0,30,0,pz-2,7,17,7);box(0x2f6fd0,30,17,pz-2,8.5,3.4,8.5,{roughness:.15,metalness:.3});box(0xe9edf0,30,20.4,pz-2,7,.6,7);
-  // 看板（バックストレート）とタイヤバリア（ヘアピン）
-  {const AD=['#e0453a','#2f6fd0','#f2b632','#3fa37a','#ffffff'];let q=0;for(let k=0;k<NP;k+=6){const t=T[k];if(t.z>-36)continue;const b=box(AD[q++%5],t.x-t.nx*(W/2+4.5),0,t.z-t.nz*(W/2+4.5),5.2,1.6,.3);b.rotation.y=Math.atan2(-t.tz,t.tx)}
-    for(let k=0;k<NP;k+=2){const t=T[k];if(!(t.cv>.02))continue;const o=t.x*t.nx+t.z*t.nz>0?1:-1;add(CYL,(k>>1)%2?0x1b1b1b:0xf4f4f4,t.x+t.nx*o*(W/2+4.6),0,t.z+t.nz*o*(W/2+4.6),1.1,1.1,1.1)}}
+    for(let s=0;s<7;s++)for(let j=0;j<80;j++){if(rnd(q+.7)<.18){q++;continue}d.position.set(-45+j*90/80,(s+1)*1.15,s*1.7+.9);d.scale.set(.7,1.1,.6);d.updateMatrix();im.setMatrixAt(q,d.matrix);im.setColorAt(q,C.set(cols[(q*7+s)%8]));q++}
+    im.count=q;im.castShadow=true;FG.add(im)}
+  {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex('まちサーキット','#1b1b1b','#ffcf3a',512,96)}));sp.position.set(0,19,6);sp.scale.set(30,5.6,1);FG.add(sp)}
+  const PZ=-(W+12.5);fb(0xf1f3f5,0,0,PZ,64,5,9);fb(0x2f6fd0,0,5,PZ,65,.6,9.6);for(let x=-28;x<30;x+=6.4)fb(0x2b2f36,x,0,PZ+4.55,5,3.6,.2);
+  fb(0xe9ecef,0,0,-(W+6.2),76,1,.5);fb(0xe9edf0,44,0,PZ-2,7,17,7);fb(0x2f6fd0,44,17,PZ-2,8.5,3.4,8.5,{roughness:.15,metalness:.3});fb(0xe9edf0,44,20.4,PZ-2,7,.6,7);
+  const inFrame=(x,z,m)=>{const dx=x-fr.ox,dz=z-fr.oz,c=Math.cos(fr.ry),s=Math.sin(fr.ry),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<50+m&&lz>PZ-8-m&&lz<16+m};
+  // 看板（ストレート）とタイヤバリア（カーブの外側）
+  {const AD=['#e0453a','#2f6fd0','#f2b632','#3fa37a','#ffffff'];let q=0;for(let k=60;k<NP-40;k+=6){const t=T[k];if(t.cv>.006||t.y>.3||k%48>18)continue;for(const o of [1,-1]){const x=t.x+t.nx*o*(W/2+4.5),z=t.z+t.nz*o*(W/2+4.5);if(clr(x,z,W/2+3)&&!inFrame(x,z,2)){box(AD[q++%5],x,0,z,5.2,1.6,.3).rotation.y=Math.atan2(-t.tz,t.tx);break}}}
+    for(let k=0;k<NP;k+=2){const t=T[k];if(!(t.cv>.02)||t.y>.3)continue;const b=T[(k+3)%NP],o=(t.tx*b.tz-t.tz*b.tx)>0?-1:1,x=t.x+t.nx*o*(W/2+4.6),z=t.z+t.nz*o*(W/2+4.6);if(clr(x,z,W/2+3.5))add(CYL,(k>>1)%2?0x1b1b1b:0xf4f4f4,x,0,z,1.1,1.1,1.1)}}
   // 木
-  {const nT=160,tr=new THREE.InstancedMesh(BALL,M(0x3f8a4c),nT),tk=new THREE.InstancedMesh(CYL,M(0x7a5236),nT),d=new THREE.Object3D();let q=0;
-    for(let j=0;j<900&&q<nT;j++){const x=(rnd(j)-.5)*330,z=(rnd(j+.5)-.5)*260;if(x>gx0-8&&x<gx1+8&&z>gz-4&&z<gz+22)continue;if(x>-50&&x<40&&z>pz-10&&z<pz+8)continue;let ok=true;for(let k=0;k<NP;k+=3){if(Math.hypot(T[k].x-x,T[k].z-z)<W/2+10){ok=false;break}}if(!ok)continue;
+  {const nT=200,tr=new THREE.InstancedMesh(BALL,M(0x3f8a4c),nT),tk=new THREE.InstancedMesh(CYL,M(0x7a5236),nT),d=new THREE.Object3D();let q=0;
+    for(let j=0;j<1400&&q<nT;j++){const x=TR.mx+(rnd(j)-.5)*(TR.R+90),z=TR.mz+(rnd(j+.5)-.5)*(TR.R*.8+90);if(inFrame(x,z,6))continue;if(!clr(x,z,W/2+10))continue;
       const s=3+rnd(j+.3)*3;d.position.set(x,0,z);d.scale.set(.6,s*.6,.6);d.updateMatrix();tk.setMatrixAt(q,d.matrix);d.position.set(x,s*.6+s*.35,z);d.scale.set(s,s*.9,s);d.updateMatrix();tr.setMatrixAt(q++,d.matrix)}
     tr.count=tk.count=q;tr.castShadow=tk.castShadow=true;sc.add(tr,tk)}
   // レースカー
   const CC=[[0xe0453a,'赤'],[0x2f6fd0,'青'],[0xf2b632,'黄'],[0x3fa37a,'緑'],[0xf4f4f4,'白'],[0x9b59b6,'紫'],[0xff8a2a,'オレンジ'],[0x2b2f36,'黒']];
-  const cars=CC.map(([col,nm],k)=>{const g=new THREE.Object3D(),dk=0x22262b;
+  const mkCar=(col,nm,k)=>{const g=new THREE.Object3D(),dk=0x22262b;
     box(col,0,.25,0,4.4,.62,1.7,{roughness:.3,metalness:.4},g);box(col,2.7,.25,0,1.4,.38,.9,{roughness:.3,metalness:.4},g);box(dk,3.25,.12,0,.5,.12,2.3,{},g);
     box(dk,-2.15,.4,0,.25,.75,.15,{},g);box(col,-2.2,1.05,0,.7,.14,2.2,{roughness:.3,metalness:.4},g);box(dk,-.05,.85,0,1.4,.42,.85,{roughness:.15,metalness:.5},g);add(BALL,0xffffff,.05,1.25,0,.5,.5,.5,{roughness:.3},g);
     const wh=[];for(const [x,z] of [[1.6,1.1],[1.6,-1.1],[-1.5,1.12],[-1.5,-1.12]])wh.push(add(WH,0x1b1b1b,x,.45,z,1,1,1,{roughness:.9},g));
-    sc.add(g);return{g,wh,nm,k,s:-k*7.5,lane:k%2?2.2:-2.2,laneT:k%2?2.2:-2.2,v0:47-k*.35+rnd(k+.2)*1.2,ph:rnd(k+.9)*6,v:0}});
-  const at=(s,lane)=>{const u=((s%LEN)+LEN)%LEN/LEN*NP,i=Math.floor(u)%NP,f=u-Math.floor(u),a=T[i],b=T[(i+1)%NP];const x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,tx=a.tx+(b.tx-a.tx)*f,tz=a.tz+(b.tz-a.tz)*f,nx=-tz,nz=tx;return{x:x+nx*lane,z:z+nz*lane,tx,tz,cv:a.cv}};
-  const RL=5;let lap0=0,fin=0,win=null;
+    sc.add(g);return{g,wh,nm,k,s:-k*7.5,lane:k%2?2.2:-2.2,laneT:k%2?2.2:-2.2,v0:(47-k*.35+rnd(k+.2)*1.2)*(play?.88:1),ph:rnd(k+.9)*6,v:0}};
+  const cars=(play?CC.slice(1):CC).map(([col,nm],k)=>mkCar(col,nm,k));
+  const at=(s,lane)=>{const u=((s%LEN)+LEN)%LEN/LEN*NP,i=Math.floor(u)%NP,f=u-Math.floor(u),a=T[i],b=T[(i+1)%NP];const x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,tx=a.tx+(b.tx-a.tx)*f,tz=a.tz+(b.tz-a.tz)*f,nx=-tz,nz=tx;return{x:x+nx*lane,z:z+nz*lane,y:a.y+(b.y-a.y)*f,tx,tz,cv:a.cv}};
+  const RL=play?3:5;let lap0=0,fin=0,win=null;
+  // 自分の車（赤）：グリッドの最後尾からスタート
+  let me=null,cd=3.4,raceT=0,done=null;const keys={L:0,R:0,B:0},fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+  if(play){me=mkCar(CC[0][0],'あなた',7);const u=((me.s%LEN)+LEN)%LEN/LEN*NP,i0=Math.floor(u)%NP,p0=at(me.s,me.lane);Object.assign(me,{x:p0.x,z:p0.z,h:Math.atan2(p0.tz,p0.tx),v:0,idx:i0,lap:-1})}
   // カメラ（自動：先頭を追いかける→コースわき→全体）
   const cam=new THREE.PerspectiveCamera(50,1,.5,900);let auto=true,idle=0,yaw=.9,pit=.7,dist=230,tgt=new THREE.Vector3(),last=performance.now(),T0=last,mode=-1;
   const size=()=>{const w=cvs.clientWidth,h=cvs.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:44;cam.updateProjectionMatrix()};
   const pts={};let pd=0;
-  cvs.addEventListener('pointerdown',e=>{pts[e.pointerId]={x:e.clientX,y:e.clientY};cvs.setPointerCapture(e.pointerId);if(auto){auto=false;tgt.set(0,0,0);dist=200}idle=0});
-  cvs.addEventListener('pointermove',e=>{const p=pts[e.pointerId];if(!p)return;idle=0;const ids=Object.keys(pts);if(ids.length===1){yaw+=(e.clientX-p.x)*.008;pit=Math.max(.12,Math.min(1.4,pit+(e.clientY-p.y)*.006))}else if(ids.length===2){const o=pts[ids[0]===String(e.pointerId)?ids[1]:ids[0]],d=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(pd)dist=Math.max(25,Math.min(380,dist*pd/d));pd=d}p.x=e.clientX;p.y=e.clientY});
+  cvs.addEventListener('pointerdown',e=>{if(play)return;pts[e.pointerId]={x:e.clientX,y:e.clientY};cvs.setPointerCapture(e.pointerId);if(auto){auto=false;tgt.set(TR.mx,0,TR.mz);dist=TR.R*.8}idle=0});
+  cvs.addEventListener('pointermove',e=>{const p=pts[e.pointerId];if(!p)return;idle=0;const ids=Object.keys(pts);if(ids.length===1){yaw+=(e.clientX-p.x)*.008;pit=Math.max(.12,Math.min(1.4,pit+(e.clientY-p.y)*.006))}else if(ids.length===2){const o=pts[ids[0]===String(e.pointerId)?ids[1]:ids[0]],d=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(pd)dist=Math.max(25,Math.min(TR.R*1.6,dist*pd/d));pd=d}p.x=e.clientX;p.y=e.clientY});
   const up=e=>{delete pts[e.pointerId];pd=0};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
-  cvs.addEventListener('wheel',e=>{e.preventDefault();if(auto){auto=false;tgt.set(0,0,0);dist=200}idle=0;dist=Math.max(25,Math.min(380,dist*(1+e.deltaY*.001)))},{passive:false});
+  cvs.addEventListener('wheel',e=>{e.preventDefault();if(play)return;if(auto){auto=false;tgt.set(TR.mx,0,TR.mz);dist=TR.R*.8}idle=0;dist=Math.max(25,Math.min(TR.R*1.6,dist*(1+e.deltaY*.001)))},{passive:false});
   const cap=ov.querySelector('.icap'),cp=new THREE.Vector3(),ct=new THREE.Vector3();
+  // 操作：画面のボタン（押している間）と矢印キー
+  let off=()=>{};if(play){for(const b of ov.querySelectorAll('.rctl button')){const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},of=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',of);b.addEventListener('pointercancel',of);b.addEventListener('pointerleave',of);b.addEventListener('contextmenu',e=>e.preventDefault())}
+    const KM={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowDown:'B',s:'B',S:'B',' ':'B'},kd=e=>{const k=KM[e.key];if(k){keys[k]=1;e.preventDefault()}},ku=e=>{const k=KM[e.key];if(k)keys[k]=0};addEventListener('keydown',kd);addEventListener('keyup',ku);off=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
+    ov.querySelector('.rres').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='again')openRace(true,lv);else closeInside()})}
+  const rcd=ov.querySelector('.rcd'),rres=ov.querySelector('.rres');
   const loop=now=>{if(!insideV)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const tt=(now-T0)/1000;idle+=dt;if(!auto&&idle>10){auto=true;mode=-1}
     for(const c of cars){const p=at(c.s,c.lane);let v=c.v0*(1-.45*Math.min(1,p.cv*22))+1.6*Math.sin(tt*.41+c.ph);
       let ah=null,ad=1e9;for(const o of cars){if(o===c)continue;const d=o.s-c.s;if(d>0&&d<10&&Math.abs(o.lane-c.lane)<1.8&&d<ad){ad=d;ah=o}}
       if(ah){if(v>ah.v&&Math.abs(c.laneT-ah.lane)<1.8)c.laneT=ah.lane>0?-2.4:2.4;if(ad<6&&Math.abs(c.lane-ah.lane)<1.4)v=Math.min(v,ah.v)}
-      c.lane+=(c.laneT-c.lane)*Math.min(1,dt*1.6);c.v=v;c.s+=v*dt*(tt<1.2?tt/1.2:1);
-      const q=at(c.s,c.lane);c.g.position.set(q.x,0,q.z);c.g.rotation.y=Math.atan2(-q.tz,q.tx);for(const w of c.wh)w.rotation.z-=v*dt/.45}
+      c.lane+=(c.laneT-c.lane)*Math.min(1,dt*1.6);c.v=v;c.s+=v*dt*(play?Math.max(0,Math.min(1,-cd/1.2)):Math.min(1,tt/1.2));
+      const q=at(c.s,c.lane);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=Math.atan2(-q.tz,q.tx);for(const w of c.wh)w.rotation.z-=v*dt/.45}
+    if(play){cd-=dt;if(cd<=0&&!done)raceT+=dt;const st=(keys.R?1:0)-(keys.L?1:0);
+      let bi=me.idx,bd=1e9;for(let j=-30;j<=30;j++){const k=(me.idx+j+NP)%NP,t=T[k],d=(t.x-me.x)**2+(t.z-me.z)**2;if(d<bd){bd=d;bi=k}}
+      if(me.idx>NP*.8&&bi<NP*.2)me.lap++;else if(me.idx<NP*.2&&bi>NP*.8)me.lap--;me.idx=bi;
+      const ofT=Math.sqrt(bd)>W/2+1.2,vmax=ofT?16:56;
+      if(done){me.v=Math.max(18,me.v-14*dt);const ta=T[(me.idx+14)%NP];let df=Math.atan2(ta.z-me.z,ta.x-me.x)-me.h;df=Math.atan2(Math.sin(df),Math.cos(df));me.h+=Math.max(-1.75,Math.min(1.75,df*4))*dt}else if(cd<=0){if(keys.B)me.v=Math.max(0,me.v-45*dt);else me.v+=(me.v<vmax?17:-32)*dt}
+      me.h+=st*1.75*dt*Math.min(1,me.v/14);me.x+=Math.cos(me.h)*me.v*dt;me.z+=Math.sin(me.h)*me.v*dt;
+      {const t=T[bi],dx=me.x-t.x,dz=me.z-t.z,dd=Math.hypot(dx,dz),lim=W/2+4.5;if(dd>lim){me.x=t.x+dx/dd*lim;me.z=t.z+dz/dd*lim;me.v*=Math.pow(.2,dt)}}
+      for(const c of cars){const dx=me.x-c.g.position.x,dz=me.z-c.g.position.z,d=Math.hypot(dx,dz);if(d<3.4&&d>.01){me.x+=dx/d*(3.4-d);me.z+=dz/d*(3.4-d);me.v*=.985}}
+      me.g.position.set(me.x,T[bi].y,me.z);me.g.rotation.y=-me.h;for(const w of me.wh)w.rotation.z-=me.v*dt/.45;
+      me.s=me.lap*LEN+bi*LEN/NP;const pos=1+cars.filter(c=>c.s>me.s).length;
+      if(!done&&me.lap>=RL){done={rank:pos,t:raceT,at:tt};try{sfx(pos===1?'good':'coin')}catch(e){}}
+      if(done&&rres.hidden&&tt-done.at>1.3){rres.innerHTML=`<b>${done.rank===1?'🏆 優勝！':`🏁 ${done.rank}位`}</b><p>タイム ${fmt(done.t)}（${RL}周）</p><button class="pri" data-r="again">もう一度</button><button data-r="close">閉じる</button>`;rres.hidden=false;ov.querySelector('.rctl').style.visibility='hidden'}
+      rcd.textContent=cd>0?String(Math.min(3,Math.ceil(cd))):cd>-.8?'GO!':'';
+      cap.textContent=done?`🏁 ゴール！ ${done.rank}位　タイム ${fmt(done.t)}`:cd>0?'まもなくスタート！':`LAP ${Math.min(RL,Math.max(1,me.lap+1))}/${RL}　${pos}位/${cars.length+1}　${fmt(raceT)}`;
+      const hx=Math.cos(me.h),hz=Math.sin(me.h);const hy=T[me.idx].y;if(done){cp.set(me.x-hx*16,hy+26,me.z-hz*16);ct.set(me.x+hx*8,hy,me.z+hz*8)}else{cp.set(me.x-hx*13,hy+5.5,me.z-hz*13);ct.set(me.x+hx*12,hy+1.2,me.z+hz*12)}if(mode!==9){mode=9;cam.position.copy(cp);tgt.copy(ct)}else{cam.position.lerp(cp,.16);tgt.lerp(ct,.3)}cam.lookAt(tgt);
+      r.render(sc,cam);insideV.raf=requestAnimationFrame(loop);return}
     const ord=cars.slice().sort((a,b)=>b.s-a.s),ld=ord[0];let lap=Math.floor(ld.s/LEN)-lap0+1;
     if(!fin&&lap>RL){fin=tt;win=ld}if(fin&&tt-fin>6){fin=0;win=null;lap0=Math.floor(ld.s/LEN)+1;lap=0}
     const gp=gpUntil>performance.now()?'グランプリ開催中　':'';
     cap.textContent=fin?`🏁 ゴール！ 優勝は${win.nm}のマシン！`:lap<1?`${gp}まもなくスタート！`:`${gp}LAP ${lap}/${RL}　1位 ${ord[0].nm}・2位 ${ord[1].nm}・3位 ${ord[2].nm}`;
     if(auto){const md=Math.floor(tt/6)%3,cut=md!==mode;mode=md;
-      if(md===0){const p=at(ld.s,ld.lane);cp.set(p.x-p.tx*15,6.5,p.z-p.tz*15);ct.set(p.x+p.tx*12,1.2,p.z+p.tz*12)}
-      else if(md===1){const p=at(ld.s,ld.lane);cp.set(97,5,45);ct.set(p.x,1,p.z)}
-      else{const a=.9+tt*.06;cp.set(Math.cos(a)*170,120,Math.sin(a)*170);ct.set(0,0,0)}
+      if(md===0){const p=at(ld.s,ld.lane);cp.set(p.x-p.tx*15,p.y+6.5,p.z-p.tz*15);ct.set(p.x+p.tx*12,p.y+1.2,p.z+p.tz*12)}
+      else if(md===1){const p=at(ld.s,ld.lane);cp.set(p.x-p.tz*11+p.tx*5,p.y+3.2,p.z+p.tx*11+p.tz*5);ct.set(p.x+p.tx*2,p.y+1,p.z+p.tz*2)}
+      else{const a=.9+tt*.06;cp.set(TR.mx+Math.cos(a)*TR.R*.62,TR.R*.42,TR.mz+Math.sin(a)*TR.R*.62);ct.set(TR.mx,0,TR.mz)}
       if(cut){cam.position.copy(cp);tgt.copy(ct)}else{cam.position.lerp(cp,md===2?.05:.18);tgt.lerp(ct,.2)}cam.lookAt(tgt)}
     else{cam.position.set(tgt.x+Math.cos(yaw)*Math.cos(pit)*dist,tgt.y+Math.sin(pit)*dist,tgt.z+Math.sin(yaw)*Math.cos(pit)*dist);cam.lookAt(tgt)}
     r.render(sc,cam);insideV.raf=requestAnimationFrame(loop)};
-  insideV={ov,r,raf:0,size};size();addEventListener('resize',size);ov.querySelector('[data-i="x"]').onclick=closeInside;insideV.raf=requestAnimationFrame(loop)}
+  insideV={ov,r,raf:0,size,off};size();addEventListener('resize',size);ov.querySelector('[data-i="x"]').onclick=closeInside;insideV.raf=requestAnimationFrame(loop)}
 function gpEv(){if(!cnt('circuit'))return msg('サーキットがありません');gpUntil=performance.now()+90000;const bn=1500*Math.min(3,cnt('circuit'));if(!sb)money+=bn;D.bld=1;news(`🏁 サーキットでグランプリ開催！ 観客が集まり、${yen(bn)}の収入がありました`,2)}
-function closeInside(){if(!insideV)return;cancelAnimationFrame(insideV.raf);removeEventListener('resize',insideV.size);insideV.r.dispose();insideV.r.forceContextLoss?.();insideV.ov.remove();insideV=null}
+function closeInside(){if(!insideV)return;cancelAnimationFrame(insideV.raf);insideV.off?.();removeEventListener('resize',insideV.size);insideV.r.dispose();insideV.r.forceContextLoss?.();insideV.ov.remove();insideV=null}
 function info(x,y){sel={x,y};pend=null;const i=y*N+x,c=G[i],h=cor(x,y),ha=(h[0]+h[1]+h[2]+h[3])/4,z=ZONE.has(c.t),ow=owned(x,y);
   let t=c.xing?(c.gx===2?'アンダーパス':c.gx?'陸橋':'踏切'):c.br?'橋':c.t==='grass'&&RL[i]===5?'高速道路':c.t==='grass'&&RL[i]?RN[RL[i]]+'の線路':c.av?'大通り':c.t==='tree'?(ha>=5.5?'針葉樹林':'林'):z&&c.sub?SUBN[c.sub]:c.t==='ind'&&c.lv===4?'ハイテク工業':K[c.t].n;if(z)t+=c.lv?`（レベル${c.lv}）`:'（空き区画）';
   const row=(a,b,ng)=>`<dt>${a}</dt><dd class="${ng?'ng':''}">${b}</dd>`;
@@ -1588,9 +1642,9 @@ function info(x,y){sel={x,y};pend=null;const i=y*N+x,c=G[i],h=cor(x,y),ha=(h[0]+
   if(z){const p=pw[i],r=roadNear(x,y);kv+=row(c.t==='res'?'人口':'雇用',capOf(c)+'人')+(c.sub==='e'?row('観光収入',`月${yen(c.lv*60)}`):'')+row('電気',p?'届いている':'届いていない',!p)+row('水道',wt[i]?'届いている':'届いていない',!wt[i])+row('道路',r?(c.jam?'渋滞している':'接している'):'接していない',!r||c.jam)+row('住みやすさ',livW(S[i]),S[i]<0)+row('公害',polW(P[i]),P[i]>=2);
     body=`<div class="chips">${[['fire','消防'],['police','警察'],['hosp','病院'],['school','学校'],['univ','大学'],['bus','バス'],['station','駅'],['metro','地下鉄']].map(([k,n])=>`<span class="${COV[k][i]?'on':''}">${n}${COV[k][i]?'○':'×'}</span>`).join('')}</div><p class="tip">${tipFor(c,i,x,y)}</p>`}
   else{if(c.t==='road')kv+=row('交通量',`${Math.round(TR[i]*100)}%`,TR[i]>1);else if(c.t!=='water')kv+=row('公害',polW(P[i]),P[i]>=2);
-    if(K[c.t].up)kv+=row('維持費',`月${yen(c.av?12:K[c.t].up)}`);body=`<p>${desc(c)}</p>`}
+    if(K[c.t].up)kv+=row('維持費',`月${yen(c.av?12:K[c.t].up)}`);if(c.t==='circuit'){const L=circLv(c);kv+=row('コース',`レベル${L}・${CIRC[L].n}`)+(L<3?row('次のレベル',L===1?`あと${Math.max(0,6-(c.cm||0))}か月`:`あと${Math.max(0,18-(c.cm||0))}か月（人口1,000人以上）`):'')}body=`<p>${desc(c)}</p>`}
   const btn=ow&&((c.t!=='grass'&&c.t!=='water')||RL[i])?`<button data-a="demolish">${c.bs?'バス停を撤去（¥50）':(c.t==='grass'||c.t==='water')?'線路を撤去（¥50）':'撤去する（¥50）'}</button>`:'';
-  const inb=INSIDE[c.t]?`<button class="pri" data-a="inside">駅の中を見る</button>`:c.t==='circuit'?`<button class="pri" data-a="race">レースを見る</button>`:c.xing&&!c.gx&&ow?`<button class="pri" data-a="gx">陸橋にする（${yen(GXP)}）</button><button class="pri" data-a="gxu">アンダーパスにする（${yen(GXUP)}）</button>`:'';
+  const inb=INSIDE[c.t]?`<button class="pri" data-a="inside">駅の中を見る</button>`:c.t==='circuit'?`<button class="pri" data-a="raceplay">レースをする</button><button class="pri" data-a="race">レースを見る</button>`:c.xing&&!c.gx&&ow?`<button class="pri" data-a="gx">陸橋にする（${yen(GXP)}）</button><button class="pri" data-a="gxu">アンダーパスにする（${yen(GXUP)}）</button>`:'';
   sheet(`<h3>${t}</h3><dl class="kv">${kv}</dl>${body}<div class="btns">${inb}${btn}<button data-a="close">閉じる</button></div>`)}
 function help(){sheet(`<h3>遊び方</h3><ol>
 <li><b>区画</b>：道路に接するように住宅・商業・工業地を指定。電気と道路があると建物が育ち、水道があるとさらに大きく育ちます。指を滑らせると続けて置けます。</li>
@@ -1600,7 +1654,7 @@ function help(){sheet(`<h3>遊び方</h3><ol>
 <li><b>住宅の種類</b>：「高級住宅街」は人数が少ないかわりに税収が3倍。住みやすい場所でないと育ちません。「団地」は人数が多く、住みやすさが低くても育ちますが、税収は少なめです。</li>
 <li><b>高速道路と路面電車</b>：高速道路は高架で道路や川をまたげます。インターチェンジでつなぎ、地図の端まで延ばすと車が走り、渋滞が減って工業が伸びます。路面電車は道路の上に線路を引き、電停を2つ以上つなぐと走ります。</li>
 <li><b>公園</b>：広場・児童公園・ドッグラン・運動公園・日本庭園・植物園・中央公園。大きい公園ほど広い範囲を住みやすくします。</li>
-<li><b>サーキット</b>：「観光」の「サーキット」で建てられます。レースカーがコースを周回し、観光収入と雇用を生みます。タップして「レースを見る」で、8台のマシンが順位を争うレースを観戦できます。ときどきグランプリが開かれ、大きな収入が入ります。</li>
+<li><b>サーキット</b>：「観光」の「サーキット」で建てられます。レースカーがコースを周回し、観光収入と雇用を生みます。タップして「レースを見る」で、8台のマシンが順位を争うレースを観戦できます。「レースをする」なら自分の赤い車で3周のレースに挑戦（アクセルは自動。画面の◀▶で曲がり、ブレーキで減速。PCは矢印キー）。ゴールすると順位とタイムが出ます。ときどきグランプリが開かれ、大きな収入が入ります。サーキットは6か月でレベル2（テクニカルコース）、18か月で人口が1,000人以上ならレベル3（立体交差のある国際サーキット）になり、観光収入も増えます。街のミニチュアとレースのコースは同じ形です。</li>
 <li><b>穀物倉庫</b>：「区画」の「穀物倉庫」で置けます。まわり4マスの畑の秋の収穫が1.5倍に。ときどき人が中に落ちて、消防隊が救助に来ます（消防署があると早く助けられます）。</li>
 <li><b>工業の種類</b>：「畑」（公害なし。季節で作物が育ち、秋（9〜10月）に収穫の収入）と「物流倉庫」（公害少なめ・トラックで交通量が多い）も選べます。</li>
 <li><b>商業と娯楽</b>：商業地は「商業地（お店）」「オフィス街（雇用が多い）」「歓楽街（観光収入、ただし周りの犯罪・騒音が増える）」の3種類。区画の上からなぞると種類を変えられます（¥200）。「娯楽」タブの施設は住みやすさと観光収入を上げます。</li>
@@ -1654,7 +1708,7 @@ $('sheet').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(
   else if(k.startsWith('pol-')){const id=k.slice(4);pol[id]=!pol[id];calc();checkMis();hud();policySheet()}
   else if(k.startsWith('fest-')){const big=k==='fest-2';if(fest)return;if(!pay(big?5000:2000))return;fest=45;festBig=big?1:0;festN++;news(big?'花火大会を開きました！ 夜空に花火が上がります':'お祭りを開きました！ 街がにぎわっています',2);calc();checkMis();hud();closeSheet()}
   else if(k==='dn'){dn=!dn;save();settingsSheet()}else if(k==='q'){quality=quality?0:1;setQuality();save();settingsSheet()}else if(k==='snd'){snd=!snd;save();settingsSheet();sfx('place')}
-  else if(k==='race'&&sel){closeSheet();openRace()}
+  else if((k==='race'||k==='raceplay')&&sel){const L=circLv(G[sel.y*N+sel.x]);closeSheet();openRace(k==='raceplay',L)}
   else if(k==='inside'&&sel){const c=G[sel.y*N+sel.x];closeSheet();openInside(c.t,c)}
   else if((k==='gx'||k==='gxu')&&sel){snap();makeGx(sel.x,sel.y,k==='gxu'?2:1);if(!acted)undoS.pop();updUndo();closeSheet()}
   else if(k==='demolish'&&sel){snap();demolish(sel.x,sel.y);if(!acted)undoS.pop();updUndo();closeSheet()}
@@ -1717,12 +1771,12 @@ function setSpeed(s){speed=s;for(const b of $('seg').children)b.setAttribute('ar
 $('seg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSpeed(+b.dataset.s)});
 
 /* 保存 */
-function ser(){return JSON.stringify({p:st.pop,at:Date.now(),V:Array.from(V),g:G.map(c=>[c.t,c.lv,c.rv?1:0,c.br?1:0,c.wp||0,c.av?1:0,c.bs?1:0,c.sub||0,c.xing?1:0,c.el?1:0,c.gx||0]),rl:Array.from(RL),o:Array.from(own),m:money,d:day,n:cname,b:best,ds:dis,bo:bought,l:logs,
+function ser(){return JSON.stringify({p:st.pop,at:Date.now(),V:Array.from(V),g:G.map(c=>[c.t,c.lv,c.rv?1:0,c.br?1:0,c.wp||0,c.av?1:0,c.bs?1:0,c.sub||0,c.xing?1:0,c.el?1:0,c.gx||0,c.cm||0]),rl:Array.from(RL),o:Array.from(own),m:money,d:day,n:cname,b:best,ds:dis,bo:bought,l:logs,
   tx:tax,pl:pol,ln:loans,ap:appr,hi:hist,md:mdone,vo:voices,fn:festN,fe:fest,fb:festBig,ng:negM,ok:okM,sb,dn,sn:snd,q:quality})}
 function save(){if(titleOn)return;try{localStorage.setItem(KEY,ser())}catch(e){}}
 function load(k=KEY){try{let s=JSON.parse(localStorage.getItem(k)||'null');if(!s&&k===KEY)s=JSON.parse(localStorage.getItem('machi-v2')||'null');
   if(!s||!Array.isArray(s.V)||s.V.length!==M*M||!Array.isArray(s.g)||s.g.length!==N*N||!Array.isArray(s.o)||s.o.length!==NB*NB)return false;
-  V=Int8Array.from(s.V.map(v=>clamp(+v||0,0,12)));G=s.g.map(a=>{const t=Array.isArray(a)&&K[a[0]]?a[0]:'grass',c={t,lv:clamp(+a[1]||0,0,4)};if(a[2])c.rv=1;if(a[3]&&t==='road')c.br=1;if(+a[4]>0)c.wp=+a[4];if(a[5]&&t==='road'&&!c.br)c.av=1;if(a[6]&&c.av)c.bs=1;if(a[8]&&t==='road'&&!c.br)c.xing=1;if(a[10]&&c.xing)c.gx=a[10]===2?2:1;if(a[9]&&(t==='station'||t==='term'))c.el=1;if(a[7]&&((t==='com'&&'oe'.includes(a[7]))||(t==='ind'&&'fl'.includes(a[7]))||(t==='res'&&'hd'.includes(a[7]))))c.sub=a[7];return c});
+  V=Int8Array.from(s.V.map(v=>clamp(+v||0,0,12)));G=s.g.map(a=>{const t=Array.isArray(a)&&K[a[0]]?a[0]:'grass',c={t,lv:clamp(+a[1]||0,0,4)};if(a[2])c.rv=1;if(a[3]&&t==='road')c.br=1;if(+a[4]>0)c.wp=+a[4];if(a[5]&&t==='road'&&!c.br)c.av=1;if(a[6]&&c.av)c.bs=1;if(a[8]&&t==='road'&&!c.br)c.xing=1;if(a[10]&&c.xing)c.gx=a[10]===2?2:1;if(t==='circuit'&&+a[11]>0)c.cm=Math.min(999,+a[11]);if(a[9]&&(t==='station'||t==='term'))c.el=1;if(a[7]&&((t==='com'&&'oe'.includes(a[7]))||(t==='ind'&&'fl'.includes(a[7]))||(t==='res'&&'hd'.includes(a[7]))))c.sub=a[7];return c});
   RL.fill(0);if(Array.isArray(s.rl)&&s.rl.length===N*N)s.rl.forEach((v,i)=>{RL[i]=clamp(+v||0,0,6)});G.forEach((c,i)=>{if(c.t==='rail'||c.xing)RL[i]=1;else if(RL[i]===1)RL[i]=0});
   own=Uint8Array.from(s.o.map(v=>v?1:0));money=+s.m||0;day=+s.d||0;cname=String(s.n||'みどり').slice(0,8);best=clamp(+s.b||0,0,4);dis=[0,1,2,3].includes(s.ds)?s.ds:2;bought=+s.bo||0;
   logs=Array.isArray(s.l)?s.l.filter(x=>x&&typeof x.t==='string').slice(0,30).map(x=>({d:+x.d||0,t:x.t})):[];
@@ -1735,7 +1789,7 @@ function load(k=KEY){try{let s=JSON.parse(localStorage.getItem(k)||'null');if(!s
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 /* タイトル・セーブ */
-const APPV='1.6',CHANGES=[['1.6','「サーキット」を追加（観光タブ・¥12,000）：レースカーがコースを周回し、観光収入と雇用を生みます。タップして「レースを見る」で、8台のマシンが追い抜きながら順位を争うレースを観戦できます。ときどき「グランプリ」が開かれ、観客が集まって大きな収入に（TikTokのコメントから）'],['1.5.9','「アンダーパス」を追加：踏切をタップして「アンダーパスにする」（¥4,000）を押すと、道路が線路の下をくぐります。陸橋の坂道もなめらかにしました'],['1.5.8','「陸橋」を追加：踏切をタップして「陸橋にする」（¥3,000）を押すと、道路が線路の上をまたぐ立体交差に。前後の道路が坂道になり、電車が来ても車は待たずに通れるので、踏切の渋滞が消えます'],['1.5.7','踏切がきちんと動くように：電車が近づくと赤ランプが交互に点滅して遮断機が下り、車は踏切の手前で止まって並びます。電車が通り過ぎると遮断機が上がります'],['1.5.6','「踏切」と「高架駅」：線路と道路が交わるところには踏切が必要に（線路か道路を引くと自動で設置・¥800、警報機つき。車が待つので交通量が少し増えます）。駅とターミナル駅を高架の上にも建てられるように（駅舎・改札は高架の下）'],['1.5.5','「大きい駅」をリアルに：ターミナル駅を東京駅のような赤れんがの駅舎（両端にドーム・中央口）に。まっすぐな線路の上に建てると前後の線路まで伸び、ホーム2面2線・跨線橋つきの3マスの駅になります。「駅の中を見る」も外観と同じ並び・同じ線路で、電車は駅を通り抜けて走ります（TikTokのコメントから）'],['1.5.4','「大きい駅」と「駅の中」：ターミナル駅を大きく（時計台つきの駅ビル・ガラスの屋根）。駅をタップして「駅の中を見る」で、改札・お店・ホーム・電車・人の動く内装が見られます（TikTokのコメントから）'],['1.5.3','「穀物倉庫」を追加：まわりの畑の収穫が1.5倍。ときどき人が落ちて消防士が救助（TikTokのコメントから）'],['1.5.2','「畑」を追加：季節で作物が育ち、秋に収穫の収入が入る（TikTokのコメントから）'],['1.5.1','線路のズレを修正：高架の段差をなくし、駅をまっすぐな線路の上に建てられるように'],['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
+const APPV='1.6.1',CHANGES=[['1.6.1','サーキットにレベルを追加：月日がたつとオーバル→テクニカル→立体交差のある国際サーキットへ大きくなります（街のミニチュアとレースのコースは同じ形）。「レースをする」も追加：サーキットをタップして「レースをする」を押すと、自分の赤い車で3周のレースに挑戦できます。アクセルは自動で、画面の◀▶で曲がり、ブレーキで減速（PCは矢印キー）。コースから出ると遅くなります。ゴールすると順位とタイムが出ます'],['1.6','「サーキット」を追加（観光タブ・¥12,000）：レースカーがコースを周回し、観光収入と雇用を生みます。タップして「レースを見る」で、8台のマシンが追い抜きながら順位を争うレースを観戦できます。ときどき「グランプリ」が開かれ、観客が集まって大きな収入に（TikTokのコメントから）'],['1.5.9','「アンダーパス」を追加：踏切をタップして「アンダーパスにする」（¥4,000）を押すと、道路が線路の下をくぐります。陸橋の坂道もなめらかにしました'],['1.5.8','「陸橋」を追加：踏切をタップして「陸橋にする」（¥3,000）を押すと、道路が線路の上をまたぐ立体交差に。前後の道路が坂道になり、電車が来ても車は待たずに通れるので、踏切の渋滞が消えます'],['1.5.7','踏切がきちんと動くように：電車が近づくと赤ランプが交互に点滅して遮断機が下り、車は踏切の手前で止まって並びます。電車が通り過ぎると遮断機が上がります'],['1.5.6','「踏切」と「高架駅」：線路と道路が交わるところには踏切が必要に（線路か道路を引くと自動で設置・¥800、警報機つき。車が待つので交通量が少し増えます）。駅とターミナル駅を高架の上にも建てられるように（駅舎・改札は高架の下）'],['1.5.5','「大きい駅」をリアルに：ターミナル駅を東京駅のような赤れんがの駅舎（両端にドーム・中央口）に。まっすぐな線路の上に建てると前後の線路まで伸び、ホーム2面2線・跨線橋つきの3マスの駅になります。「駅の中を見る」も外観と同じ並び・同じ線路で、電車は駅を通り抜けて走ります（TikTokのコメントから）'],['1.5.4','「大きい駅」と「駅の中」：ターミナル駅を大きく（時計台つきの駅ビル・ガラスの屋根）。駅をタップして「駅の中を見る」で、改札・お店・ホーム・電車・人の動く内装が見られます（TikTokのコメントから）'],['1.5.3','「穀物倉庫」を追加：まわりの畑の収穫が1.5倍。ときどき人が落ちて消防士が救助（TikTokのコメントから）'],['1.5.2','「畑」を追加：季節で作物が育ち、秋に収穫の収入が入る（TikTokのコメントから）'],['1.5.1','線路のズレを修正：高架の段差をなくし、駅をまっすぐな線路の上に建てられるように'],['1.5','住宅の種類（高級住宅街・団地）、高速道路とインターチェンジ、路面電車、幼稚園〜高校、卸売市場・漁港'],['1.4','公園の種類、ターミナル駅、市役所・交番・図書館などの公共施設、原子力発電所・下水処理場'],['1.3','タイトル画面とセーブ／ロード、娯楽施設、オフィス街・歓楽街'],['1.2','鉄道（陸上・高架・地下鉄・新幹線）、斜面専用の観光施設、土地を広げて解放される施設'],['1.1','リアルな3Dグラフィック、カーブ・斜めの道路、整地できる土地の表示']];
 const seenV=()=>{try{return localStorage.getItem('machi-ver')===APPV}catch(e){return true}};
 const SLOTS=['machi-s1','machi-s2','machi-s3'];let titleOn=false,tView='main',delAsk=-1;
 function meta(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');if(!s||!Array.isArray(s.V))return null;const d=+s.d||0;
